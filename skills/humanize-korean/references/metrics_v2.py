@@ -686,6 +686,19 @@ _DECLARATIVE_END_RE = re.compile(
     r"(?:[는한된있없였었했겠진난온간졌렸왔이운인친낸본둔준쓴든딘른]다"
     r"|[어아해에예세워줘봐]요|죠|하라|하자|합시다|니다)[.!…\"”']*$"
 )
+# 끝 글자 목록으로 못 잡는 '~다' 술어(필요하다·넘어선다·이긴다·새기다). 여러 어절 제목의
+# 마지막 어절이 '다'로 끝나면 술어로 보되, '다'로 끝나는 명사는 뺀다.
+_DA_END_RE = re.compile(r"[가-힣]다[.!…\"”']*$")
+_NOUNS_ENDING_DA = frozenset({"바다", "캐나다", "판다", "소다", "네바다", "플로리다", "우간다", "르완다", "그레나다"})
+
+
+def _is_declarative_heading(title: str) -> bool:
+    if _DECLARATIVE_END_RE.search(title):
+        return True
+    words = title.split()
+    if len(words) < 2 or not _DA_END_RE.search(words[-1]):
+        return False
+    return words[-1].rstrip(".!…\"”'") not in _NOUNS_ENDING_DA
 
 
 def declarative_heading_count(text: str) -> int:
@@ -698,7 +711,7 @@ def declarative_heading_count(text: str) -> int:
     for m in _HEADING_LINE_RE.finditer(text):
         title = re.sub(r"\*\*|__|`", "", m.group(1)).strip()
         title = _HEADING_NUMBER_RE.sub("", title).strip()
-        if title and _DECLARATIVE_END_RE.search(title):
+        if title and _is_declarative_heading(title):
             n += 1
     return n
 

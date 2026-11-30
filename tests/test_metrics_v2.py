@@ -605,8 +605,19 @@ class DeclarativeHeadingCountTests(unittest.TestCase):
         )
         self.assertEqual(metrics_v2.declarative_heading_count(text), 3)
 
+    def test_any_predicate_ending_in_da_counted(self) -> None:
+        # 끝 글자 목록에 없던 어간(하·선·긴·기)도 여러 어절 제목이면 센다
+        text = (
+            "## 검증하는 읽기 능력이 필요하다\n"
+            "## 실천은 계산을 넘어선다\n"
+            "## 환경이 의지를 이긴다\n"
+            "## 웨이퍼 제조: 실리콘 위에 회로를 새기다\n"
+            "## 나이는 숫자에 불과하다\n"
+        )
+        self.assertEqual(metrics_v2.declarative_heading_count(text), 5)
+
     def test_noun_headings_not_counted(self) -> None:
-        text = "## 개요\n## 도입 효과\n## 바다\n## 결론 및 제언\n## 준비물 챙기기\n"
+        text = "## 개요\n## 도입 효과\n## 바다\n## 캐나다\n## 결론 및 제언\n## 준비물 챙기기\n## 북태평양 바다\n"
         self.assertEqual(metrics_v2.declarative_heading_count(text), 0)
 
     def test_question_headings_not_counted(self) -> None:

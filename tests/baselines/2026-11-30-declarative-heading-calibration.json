@@ -5,7 +5,7 @@
   "provenance": {
     "ai": "claude CLI --print 로 생성. 모델 haiku·sonnet·opus 각 20편(총 60편). 사용자 설정·CLAUDE.md 를 읽지 않게 --setting-sources \"\" 와 중립 시스템 프롬프트(\"You are a helpful assistant.\")로 돌렸다. 프롬프트는 아래 prompts 그대로이고 끝에 \"마크다운으로 답하고 본문만 출력해.\"를 붙였다. 20개 중 11개는 소제목을 달라고 명시, 9개는 명시하지 않았다.",
     "human": "ChatGPT 이전 판만 썼다. 한국어 위키백과·위키뉴스·위키책 문서의 2022-06-01 이전 마지막 판(MediaWiki API rvstart). 위키뉴스 기사는 대부분 2018년 판. 라이선스 CC BY-SA(위키뉴스 CC BY). 위키 문법 제목(== ==)은 마크다운 ## 으로, 번호 목록 # 은 소제목에서 빠지도록 정리했다. 본문은 이 저장소에 넣지 않고 문서 제목만 남긴다.",
-    "caveat": "장르가 다르다. AI 쪽은 보고서·블로그·칼럼·설명문·안내문, 사람 쪽은 백과사전·뉴스·교재다. 백과사전은 소제목을 명사로 다는 편집 관례가 있어 사람 쪽 비율을 낮춘다. 위키책 단언형 4건 중 3건은 한 교재(민법)의 연속 소제목이다. 그래서 이 수치는 '사람은 단언형 소제목을 거의 쓰지 않는다'보다 '미편집 AI 초고에서 단언형 소제목이 반복된다'로 읽는다. 질문형 소제목은 양쪽 비율이 비슷해 패턴에서 뺐다."
+    "caveat": "장르가 다르다. AI 쪽은 보고서·블로그·칼럼·설명문·안내문, 사람 쪽은 백과사전·뉴스·교재다. 백과사전은 소제목을 명사로 다는 편집 관례가 있어 사람 쪽 비율을 낮춘다. 위키책 단언형 5건 중 3건은 한 교재(민법)의 연속 소제목이다. AI 30건 중 7건은 '~하세요/~주세요' 명령형이고 그중 5건이 안내문 한 편(opus p18)이다. 명령형을 빼도 AI 23/328(7.0%), 사람 5/1,358(0.4%)이다. 그래서 이 수치는 '사람은 단언형 소제목을 거의 쓰지 않는다'보다 '미편집 AI 초고에서 단언형 소제목이 반복된다'로 읽는다. 질문형 소제목은 양쪽 비율이 비슷해 패턴에서 뺐다."
   },
   "results": {
     "ai_haiku": {
@@ -13,8 +13,8 @@
       "docs_with_subheadings": 18,
       "eojeols": 6039,
       "subheadings": 95,
-      "declarative": 4,
-      "declarative_share": 0.0421,
+      "declarative": 7,
+      "declarative_share": 0.0737,
       "question": 0,
       "question_share": 0.0,
       "docs_declarative_ge2": 1
@@ -24,8 +24,8 @@
       "docs_with_subheadings": 20,
       "eojeols": 7222,
       "subheadings": 127,
-      "declarative": 7,
-      "declarative_share": 0.0551,
+      "declarative": 8,
+      "declarative_share": 0.063,
       "question": 2,
       "question_share": 0.0157,
       "docs_declarative_ge2": 2
@@ -35,8 +35,8 @@
       "docs_with_subheadings": 20,
       "eojeols": 5825,
       "subheadings": 106,
-      "declarative": 13,
-      "declarative_share": 0.1226,
+      "declarative": 15,
+      "declarative_share": 0.1415,
       "question": 4,
       "question_share": 0.0377,
       "docs_declarative_ge2": 3
@@ -68,8 +68,8 @@
       "docs_with_subheadings": 34,
       "eojeols": 46872,
       "subheadings": 439,
-      "declarative": 4,
-      "declarative_share": 0.0091,
+      "declarative": 5,
+      "declarative_share": 0.0114,
       "question": 16,
       "question_share": 0.0364,
       "docs_declarative_ge2": 1
@@ -79,8 +79,8 @@
       "docs_with_subheadings": 58,
       "eojeols": 19086,
       "subheadings": 328,
-      "declarative": 24,
-      "declarative_share": 0.0732,
+      "declarative": 30,
+      "declarative_share": 0.0915,
       "question": 6,
       "question_share": 0.0183,
       "docs_declarative_ge2": 6
@@ -90,8 +90,8 @@
       "docs_with_subheadings": 109,
       "eojeols": 140909,
       "subheadings": 1358,
-      "declarative": 5,
-      "declarative_share": 0.0037,
+      "declarative": 6,
+      "declarative_share": 0.0044,
       "question": 17,
       "question_share": 0.0125,
       "docs_declarative_ge2": 1
