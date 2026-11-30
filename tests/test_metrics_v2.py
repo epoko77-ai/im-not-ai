@@ -593,5 +593,38 @@ class AntithesisCountTests(unittest.TestCase):
         self.assertEqual(result["v2_metrics"]["antithesis_count"], 2)
 
 
+class DeclarativeHeadingCountTests(unittest.TestCase):
+    """C-13 단언형 문장 헤딩. 소제목 줄만 세고 질문형과 명사형은 세지 않는다."""
+
+    def test_counts_declarative_subheadings(self) -> None:
+        text = (
+            "# 글쓰기 교육\n\n"
+            "## 글쓰기는 생각하는 훈련이다\n본문.\n\n"
+            "## 2.1 원두 선택이 맛의 절반이다\n본문.\n\n"
+            "### **처음이라면 이렇게 시작하세요**\n본문.\n"
+        )
+        self.assertEqual(metrics_v2.declarative_heading_count(text), 3)
+
+    def test_noun_headings_not_counted(self) -> None:
+        text = "## 개요\n## 도입 효과\n## 바다\n## 결론 및 제언\n## 준비물 챙기기\n"
+        self.assertEqual(metrics_v2.declarative_heading_count(text), 0)
+
+    def test_question_headings_not_counted(self) -> None:
+        text = "## 불법행위법이란 무엇인가?\n## 왜 공급망이 중요할까\n## 합격률이 왜 낮은 건가요?\n"
+        self.assertEqual(metrics_v2.declarative_heading_count(text), 0)
+
+    def test_document_title_and_body_not_counted(self) -> None:
+        text = "# 원가계산이 완료되었습니다\n\n본문에서 원가계산이 완료되었다.\n"
+        self.assertEqual(metrics_v2.declarative_heading_count(text), 0)
+
+    def test_exposed_in_compute_all_v2(self) -> None:
+        result = metrics_v2.compute_all_v2(
+            "## 교육의 방향이 달라져야 한다\n본문이다.\n",
+            baseline_path=BASELINE_PATH,
+            baseline_v2_path=BASELINE_V2_PATH,
+        )
+        self.assertEqual(result["v2_metrics"]["declarative_heading_count"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

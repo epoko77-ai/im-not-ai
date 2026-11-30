@@ -8,7 +8,7 @@
 
 AI(ChatGPT · Claude · Gemini 등)가 쓴 한글 글을 **사실 · 주장 · 수치는 바꾸지 않고** 문체 · 리듬 · 표현만 자연스러운 한국어로 되돌리는 CLI 스킬입니다.
 
-번역투, 과도한 영어 인용, 기계적 병렬 ("첫째 · 둘째 · 셋째"), "결론적으로 / 시사하는 바가 크다" 같은 AI 특유 관용구, 피동태 남용, 문두 접속사 남발, 이모지·불릿 남용 등 **10대 카테고리 × 85 서브 패턴**(+검증 대기 hold 1건 포함)을 심각도(S1/S2/S3)로 분류해 스팬 단위로 탐지한 뒤, 윤문합니다. 
+번역투, 과도한 영어 인용, 기계적 병렬 ("첫째 · 둘째 · 셋째"), "결론적으로 / 시사하는 바가 크다" 같은 AI 특유 관용구, 피동태 남용, 문두 접속사 남발, 이모지·불릿 남용 등 **10대 카테고리 × 86 서브 패턴**(+검증 대기 hold 1건 포함)을 심각도(S1/S2/S3)로 분류해 스팬 단위로 탐지한 뒤, 윤문합니다. 
 
 > **v2.4 새 기능 — 어휘 레이어.** 문장 구조와 함께 **읽다가 걸리는 낱말**도 다룹니다. "이 시장을 세 가지 **렌즈**로 보면", "변화는 세 개의 **축**으로 정리된다", "대안을 **쥔** 구매자"처럼 영어를 옮기다 생긴 낱말 111개를 블라인드 평가로 골라(v2.4.6 기준 115개), 문맥에 따라 고칩니다(일괄 치환 아님). 실사용 문단에서 이런 표현이 남는 비율이 **94% → 34%**로 줄었습니다. → [v2.4 발행 노트](#v24--어휘-레이어-읽다가-걸리는-낱말-111개-2026-11)
 
@@ -58,7 +58,7 @@ gemini extensions install https://github.com/epoko77-ai/im-not-ai.git
 
 새 세션에서 `/humanize-korean`(또는 `/humanize`). 업데이트는 `gemini extensions update im-not-ai`, 제거는 `gemini extensions uninstall im-not-ai`입니다. 클론해 둔 경우 `./install.sh --gemini-only`로도 연결됩니다.
 
-> **Gemini 확장은 별도 룰북을 씁니다.** `GEMINI.md`에 패턴 47종을 내장한 독립 배포물(확장 버전 1.5.0)이라, 본체 분류 체계(85 서브 패턴)와 `route_hint` 3경로·결정적 게이트는 적용되지 않습니다. 자세한 내용: [`RELEASING.md`](RELEASING.md) · [`INSTALL.md`](INSTALL.md#gemini-cli-antigravity)
+> **Gemini 확장은 별도 룰북을 씁니다.** `GEMINI.md`에 패턴 47종을 내장한 독립 배포물(확장 버전 1.5.0)이라, 본체 분류 체계(86 서브 패턴)와 `route_hint` 3경로·결정적 게이트는 적용되지 않습니다. 자세한 내용: [`RELEASING.md`](RELEASING.md) · [`INSTALL.md`](INSTALL.md#gemini-cli-antigravity)
 
 ## 왜 한글 특화인가
 
@@ -137,7 +137,7 @@ Claude Code는 루트 `agents/` 정의를 호출합니다. Codex는 같은 런�
 | I | 형식명사 과다 | "것이다", "점", "수", "바", "~할 필요가 있다" |
 | J | 시각 장식 남용 | 과도한 **볼드**, "따옴표", 대시(—) 남발 |
 
-전체 85 서브 패턴(hold 1건 포함)과 처방: [`ai-tell-taxonomy.md`](skills/humanize-korean/references/ai-tell-taxonomy.md) · [`rewriting-playbook.md`](skills/humanize-korean/references/rewriting-playbook.md) · 학술 인용 외부 SSOT: [`scholarship.md`](skills/humanize-korean/references/scholarship.md) (v2.0 신규)
+전체 86 서브 패턴(hold 1건 포함)과 처방: [`ai-tell-taxonomy.md`](skills/humanize-korean/references/ai-tell-taxonomy.md) · [`rewriting-playbook.md`](skills/humanize-korean/references/rewriting-playbook.md) · 학술 인용 외부 SSOT: [`scholarship.md`](skills/humanize-korean/references/scholarship.md) (v2.0 신규)
 
 ## 심각도 & 품질 등급
 
