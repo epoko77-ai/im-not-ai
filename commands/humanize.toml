@@ -1,3 +1,4 @@
+description = "/humanize-korean 과 같은 윤문 명령"
 prompt = """
 아래 한글 텍스트를 GEMINI.md에 정의된 Humanize Korean 룰에 따라 윤문하세요.
 /humanize-korean과 동일한 절차를 따릅니다.
