@@ -88,6 +88,8 @@
   - `quick_rules_path` 하드코딩을 `${CLAUDE_SKILL_DIR}/references/quick-rules.md` 로 교체 — 프로젝트/개인/플러그인 어느 스코프에서도 스킬이 자기 참조 파일을 찾게 만든 변경.
   - 낡은 `.claude/commands/` 2종을 스킬로 이식하고, 삭제된 voice-profile·존재하지 않는 `author-context-schema.md` 참조를 걷어냈습니다.
 - 이후 회차의 설치 관련 수정([#35](https://github.com/epoko77-ai/im-not-ai/pull/35)·[#57](https://github.com/epoko77-ai/im-not-ai/pull/57)·[#70](https://github.com/epoko77-ai/im-not-ai/pull/70)·[#81](https://github.com/epoko77-ai/im-not-ai/pull/81))은 전부 이 PR 이 깔아둔 구조 위에서 이뤄졌습니다.
+- [PR #129](https://github.com/epoko77-ai/im-not-ai/pull/129) — `humanize-scan` 정찰 스킬(2026-09-22 머지). 실측 판별력이 확인된 AI 티 6개만 실제로 고쳐 보고, 전후 수치로 전수 윤문을 돌릴 값어치가 있는지 판단하게 합니다.
+- [PR #133](https://github.com/epoko77-ai/im-not-ai/pull/133) — 영어 윤문 지원(보류). 판정 기준을 실행 전에 커밋하고, 주 팔이 미달하자 기준을 고치지 않고 "효능 미확인"으로 적은 뒤 홀드아웃으로 다시 잰, **이 저장소에서 방법론이 가장 엄격한 기여**입니다. 그 과정에서 G4 과소윤문 게이트가 판별력 없는 신호로 판정하던 결함도 찾았습니다. 범위가 커서 ①G4 게이트 수정 ②측정 문서 ③영어 엔진으로 나눠 재제출을 요청해 둔 상태입니다.
 
 ### [@dlskawns96](https://github.com/dlskawns96)
 
@@ -231,6 +233,8 @@ v1.2 회차 기여는 위 「v1.2 외부 기여자」 항목에 있습니다. �
   - 반영: [PR #79](https://github.com/epoko77-ai/im-not-ai/pull/79) — `checks.py` 를 `scripts/` 로 이동(이름만 tests 아래 있었을 뿐 전부 프로덕션 검사 로직). `tests/` 없는 트리에서 실제로 실행되는 회귀 테스트 신설.
 - [Issue #54](https://github.com/epoko77-ai/im-not-ai/issues/54) — Light 경로는 `02_diagnosis.md` 를 만들지 않는데 finalize 승급 규칙은 전 경로 공통이고 finalizer 는 그 파일을 필수로 요구. **Light 승급이 실행 불가.**
   - 반영: [PR #80](https://github.com/epoko77-ai/im-not-ai/pull/80) — `diagnosis_path` 를 선택으로. 진단 콜을 추가하지 않는 쪽을 upstream 의도로 확정(finalize 본체는 원문↔윤문본 직접 대조로 성립).
+- [Issue #136](https://github.com/epoko77-ai/im-not-ai/issues/136) — 서법 복원기가 `HUMANIZE-SUMMARY` 블록의 `after:` 예문까지 세어, 본문에서는 유일한 문장인데도 복원을 보류하던 결함 제보.
+  - 반영: [PR #145](https://github.com/epoko77-ai/im-not-ai/pull/145)(@CommitTheKermit)
 
 ### [@yswyang0228](https://github.com/yswyang0228)
 
@@ -256,7 +260,7 @@ v1.2 회차 기여는 위 「v1.2 외부 기여자」 항목에 있습니다. �
   - 실측: opus-5 × fx_guard_overedit 전후 각 11 run 에서 **확장성·지속가능성 유실 2회 → 0회**.
   - 하네스 변경(프롬프트에 fixture 정답 주입)만 되돌렸습니다 — 사유는 PR 코멘트에 상술.
   - 이 조사 과정에서 fixture 가 taxonomy D-7 이 제거를 지시하는 표현을 보존 대상으로 요구하던 별개 결함도 드러났습니다.
-- [PR #72](https://github.com/epoko77-ai/im-not-ai/pull/72) — Codex 포트 3경로 확장 (검토 중)
+- [PR #72](https://github.com/epoko77-ai/im-not-ai/pull/72) — Codex 포트 3경로 확장(2026-09-26 머지). 리베이스해 오면서, 요청한 계약 동기 테스트에 **변이 11종**을 붙여 가드가 실제로 무는 것까지 증명해 주셨습니다(진단 한도·monolith 정지 동작·청킹 한도·게이트 라우팅 등을 하나씩 훼손하면 실패해야 통과).
 
 ### [@MinJ-park](https://github.com/MinJ-park)
 
@@ -283,7 +287,7 @@ v1.2 회차 기여는 위 「v1.2 외부 기여자」 항목에 있습니다. �
 
 - [PR #66](https://github.com/epoko77-ai/im-not-ai/pull/66) — 배선 방식(심사 게이트 없는 파일이 quick-rules 보다 높은 우선순위 + 매 세션 임포트)이 SSOT 단일성·슬림성과 충돌해 닫았습니다. **HG-1 콘텐츠 자체는 정확한 관찰**이라 D-5 보강 또는 `estimated` 신규 패턴으로 taxonomy 재제출을 요청드렸습니다.
 
-> (기존 v2.3 섹션 안, `### [@jckproduct-ai](https://github.com/jckproduct-ai)
+### [@jckproduct-ai](https://github.com/jckproduct-ai)
 
 **기여**: [#84](https://github.com/epoko77-ai/im-not-ai/issues/84) 수정이 **절반만 됐다는 것**을 잡아냄. 플러그인 설치 환경에서 직접 태워보고 서브에이전트 3개의 실패 보고까지 확인했습니다.
 
@@ -316,7 +320,9 @@ v1.2 회차 기여는 위 「v1.2 외부 기여자」 항목에 있습니다. �
 
 이 회차의 경로 문제 세 건([#84](https://github.com/epoko77-ai/im-not-ai/issues/84) · [#88](https://github.com/epoko77-ai/im-not-ai/pull/88) · 이 건) 은 모두 **실제로 설치해 쓴 분들**이 찾아주셨습니다. 저장소 안에서만 테스트하면 원리적으로 보이지 않는 것들입니다.
 
-### 검토 중` 앞에 삽입)
+**이후 기여**:
+- [PR #184](https://github.com/epoko77-ai/im-not-ai/pull/184) — 처음부터 '하였'체로 쓴 학술 원고(38,621자)를 윤문하면, 연결어미가 종결어미로 분절되기만 해도(`형해화하였고` → `형해화하였다`) `hayeot_injection` 이 FAIL 나던 오탐 수정. 원문·윤문본 모두 '했' 0회라 격식 상향이 일어날 수 없는 경우였습니다.
+- [PR #185](https://github.com/epoko77-ai/im-not-ai/pull/185) — 로그아웃된 `claude` CLI 는 안내문을 stdout 에 쓰고 exit 1 로 끝나는데 러너가 종료 코드를 읽지 않아, live 테스트가 '실행 불가'가 아니라 회귀(fail)로 오판되던 것을 바로잡았습니다. 리뷰 요청대로 다른 PR 과의 충돌을 리베이스해 오셨습니다.
 
 ### [@hs85-newbie](https://github.com/hs85-newbie)
 
@@ -333,10 +339,128 @@ v1.2 회차 기여는 위 「v1.2 외부 기여자」 항목에 있습니다. �
 - [PR #58](https://github.com/epoko77-ai/im-not-ai/pull/58) — 로컬 사용 목적이었다며 본인이 회수하셨습니다.
 - **관점 자체는 기록해 둘 값어치가 있습니다.** 특히 "영어권에서 이미 비판받는 AI 문체를 한국어로 다시 쓰지 않고 단어만 치환한 번역체"라는 공통 원인 진단, 그리고 중복 판정에서 신규 ID 를 만들지 않고 기존 C-8 변종 보강으로 처리한 절제가 이 저장소의 승격 원칙과 같은 방향입니다. 원 관찰은 사용자 Min 님(2026-08-02 피드백)의 것으로 PR 에 명시돼 있었습니다.
 
-### 검토 중
+### 닫았지만 아이디어를 후보로 남긴 PR
 
-[@eungwonkim](https://github.com/eungwonkim) ([PR #56](https://github.com/epoko77-ai/im-not-ai/pull/56) C-8 발동 조건) · [@nhleeclaw](https://github.com/nhleeclaw) ([PR #60](https://github.com/epoko77-ai/im-not-ai/pull/60) D-8·F-6 신설) · [@junhwanjang](https://github.com/junhwanjang) ([PR #64](https://github.com/epoko77-ai/im-not-ai/pull/64) commit-ko)
+[@eungwonkim](https://github.com/eungwonkim) ([PR #56](https://github.com/epoko77-ai/im-not-ai/pull/56) C-8 발동 조건 → 후보 `C-8-META`) · [@nhleeclaw](https://github.com/nhleeclaw) ([PR #60](https://github.com/epoko77-ai/im-not-ai/pull/60) D-8·F-6 신설 → 후보 `D-COLLOC`·`F-TAUTO`). 둘 다 전제가 바뀌었거나 ID 가 충돌해 닫았고, 아이디어는 [PR #155](https://github.com/epoko77-ai/im-not-ai/pull/155) 로 `taxonomy-candidates.md` 에 등록했습니다.
 
+
+## v2.3.x~v2.4 외부 기여자 (2026-09~12)
+
+이 회차는 **결정적 게이트·복원기의 오탐과 누락을 외부에서 가장 많이 잡아 준 회차**입니다. 거의 모든 PR 이 "수정 전 빨간불 → 수정 후 초록불" 회귀 테스트와, 고치지 않은 것과 그 이유를 함께 가져왔습니다. 2026-12-05 정리 때 외부 PR 17건을 한 번에 받았습니다.
+
+### [@junhwanjang](https://github.com/junhwanjang)
+
+**기여**: 한글 커밋 메시지 전용 윤문 스킬 `commit-ko`.
+
+- [PR #64](https://github.com/epoko77-ai/im-not-ai/pull/64) — Claude 가 제안하는 커밋 메시지의 사무 문서투("~을 수행함/진행함")와 영어 직역 구문("~에 의해", 이중 피동, "가지고 있다")을 다듬습니다. 문단 단위 산문을 전제로 한 `humanize-korean` 대신 A-7·A-8·A-9·F-4 처방만 커밋 메시지 register 로 특화한 단일 콜 스킬이고, Conventional Commits 접두사·이슈 번호·식별자는 보존합니다.
+
+### [@lumatic2](https://github.com/lumatic2)
+
+**기여**: Windows 에서 symlink 설치가 조용히 복사본으로 전락하던 문제를 명시적 실패로 바꿈.
+
+- [PR #96](https://github.com/epoko77-ai/im-not-ai/pull/96) — Git Bash 의 MSYS `ln -s` 는 권한이 없으면 일반 복사를 만들고 exit 0 을 냅니다. 그래서 설치가 "installed" 로 끝나도 업데이트가 반영되지 않는 정적 사본이 남았습니다. `[ -L ]` 사후 검증을 넣고, 실패하면 잔재를 지우고 기존 설치를 복원한 뒤 대안(`--copy`·`MSYS=winsymlinks:nativestrict`·WSL)을 안내하고 비0 으로 종료합니다.
+
+### [@CUTEKOREA](https://github.com/CUTEKOREA)
+
+**기여**: 격리 환경 실설치 스모크 테스트.
+
+- [PR #101](https://github.com/epoko77-ai/im-not-ai/pull/101) — 직전 두 릴리스가 "설치한 뒤에야 보이는" 회귀의 패치였다는 분석([#71](https://github.com/epoko77-ai/im-not-ai/issues/71)·[#59](https://github.com/epoko77-ai/im-not-ai/issues/59)·v2.3.2)에서 출발해, 저장소 트리 밖에 실제로 설치하고 돌려 보는 `tests/test_install_smoke.sh` 를 만들었습니다. [PR #150](https://github.com/epoko77-ai/im-not-ai/pull/150) 에서 CI 에 배선해 지금은 매 PR 마다 돕니다.
+
+### [@leeyoy1](https://github.com/leeyoy1)
+
+**기여**: 진행상 지표가 음슴체 공문에서 0 이 되던 결함.
+
+- [PR #127](https://github.com/epoko77-ai/im-not-ai/pull/127) — T8b `progressive_aspect_rate` 정규식이 한다체 어미만 담아, 같은 진행상도 "~고 있음"으로 끝나면 검출이 0 이었습니다. 개조식 공문서는 대부분 음슴체입니다. 어미 대안만 넓혀(+5 −1) 기존 판정은 전부 그대로 두었습니다.
+
+### [@monsieurmilkyy-coder](https://github.com/monsieurmilkyy-coder)
+
+**기여**: 세션을 여러 개 띄우면 실행 디렉터리를 공유하던 경쟁 조건.
+
+- [PR #128](https://github.com/epoko77-ai/im-not-ai/pull/128) — `_next_run_dir` 이 빈 자리를 확인만 하고 생성은 나중에 해서, 동시에 6개를 돌리면 전부 `-001` 을 받았습니다. 뒤에 온 실행이 앞 실행의 원문을 덮어써 게이트가 **남의 원문과 내 윤문본**을 비교하는, 원인을 찾기 어려운 실패였습니다. 원자적 생성과 세션 태그로 막았습니다.
+
+### [@naioth21](https://github.com/naioth21)
+
+**기여**: 서법 게이트가 해요체 당위를 못 세던 오탐.
+
+- [PR #132](https://github.com/epoko77-ai/im-not-ai/pull/132) — P5 `DEONTIC_RE` 가 합쇼체·해라체만 세서, 구어체 원고에서 "있어야 한다는 것" → "있어야 해요"처럼 당위가 살아 있는데도 소실 FAIL 이 나고 복원기가 정상 윤문을 되돌렸습니다. 해체·해요체 활용을 더했습니다(앞 음절 조건은 [PR #152](https://github.com/epoko77-ai/im-not-ai/pull/152) 에서 어간 조건으로 좁혔습니다).
+
+### [@helenanova](https://github.com/helenanova)
+
+**기여**: 「~에 의해」 피동 탐지 보정.
+
+- [PR #139](https://github.com/epoko77-ai/im-not-ai/pull/139) — [Issue #131](https://github.com/epoko77-ai/im-not-ai/issues/131) 의 재현 6건 중 5건을 놓치던 `_BY_PASSIVE_RE` 를 NFC 결합 어미와 어절 경계 두 원인 모두에서 고쳤습니다. 이 수정이 출발점이 되어 [#150](https://github.com/epoko77-ai/im-not-ai/pull/150) → [#156](https://github.com/epoko77-ai/im-not-ai/pull/156) 을 거쳐 지금의 4갈래 계약이 됐습니다.
+
+### [@kim-hajung](https://github.com/kim-hajung)
+
+**기여**: 평가 비교 스크립트의 첫 단위 테스트.
+
+- [PR #140](https://github.com/epoko77-ai/im-not-ai/pull/140) — `scripts/eval_compare.py` 의 잡음 바닥 판정(`verdict`·`compare_metric`)에 경계 조건 위주로 테스트 10건을 붙였습니다. 워터마크 기준선 계측 파이프라인의 판정부가 이때 처음 테스트를 얻었습니다.
+
+### [@CommitTheKermit](https://github.com/CommitTheKermit)
+
+**기여**: 요약 블록 때문에 서법 복원이 보류되던 버그 수정.
+
+- [PR #145](https://github.com/epoko77-ai/im-not-ai/pull/145) — [Issue #136](https://github.com/epoko77-ai/im-not-ai/issues/136)(@andrea9292 제보). 복원 대상 문장의 출현 횟수를 `HUMANIZE-SUMMARY` 블록까지 세어 "유일하게 특정되지 않음"으로 보류하던 것을, 본문과 메타데이터를 가르는 `split_summary_block()` 으로 고쳤습니다. 이 함수는 이번 회차 [PR #200](https://github.com/epoko77-ai/im-not-ai/pull/200) 의 청크 재조립기도 그대로 씁니다.
+
+### [@ggeandersonreis](https://github.com/ggeandersonreis)
+
+**기여**: README 사실관계 정합.
+
+- [PR #165](https://github.com/epoko77-ai/im-not-ai/pull/165) — 공식 런타임이라 소개하면서 설치 안내가 없던 Gemini CLI 항목을 채우고, Gemini 확장이 본체 분류 체계가 아니라 47종 내장 별도 룰북이라는 사실을 한·영 README 에 적었습니다(`GEMINI.md` 패턴 ID 를 직접 세어 확인). S1 정의와 의미 보존 문구도 다른 문서에 맞췄습니다.
+
+### [@newskool4d-sketch](https://github.com/newskool4d-sketch)
+
+**기여**: 이 회차 최다 기여 — 크로스플랫폼 테스트, 에이전트 배치, v2.3.2 → v2.4.8 변경분 정밀 검토 PR 4건.
+
+- [PR #164](https://github.com/epoko77-ai/im-not-ai/pull/164) — Windows 로컬에서 POSIX·CLI 전제 때문에 실패하던 7건을 skip 으로 분리(#162·#163 통합).
+- [PR #161](https://github.com/epoko77-ai/im-not-ai/pull/161) — Codex 세션이 읽는 루트 `AGENTS.md` 를 추적 대상으로 추가.
+- [PR #159](https://github.com/epoko77-ai/im-not-ai/pull/159) — 개발용 에이전트 5종을 `dev/agents/` 로. 플러그인 로더가 루트 `agents/*.md` 를 전부 세션에 올리기 때문에, 런타임이 부르지 않는 정의가 설치 사용자의 매 세션에 실리고 있었습니다(실측 약 690토큰). **범위가 겹친 [PR #160](https://github.com/epoko77-ai/im-not-ai/pull/160) 을 두고는 "상대 PR 을 대신 재단하지 않겠다"며 겹치는 부분을 스스로 덜어냈습니다.**
+- [PR #198](https://github.com/epoko77-ai/im-not-ai/pull/198) — 인용 안 쉼표가 지워지는데 게이트는 PASS 를 내던 두 곳. 귀속 구문 정규식의 문자 클래스 `[""\"]` 는 바이트로 보면 세 글자가 모두 ASCII `"` 라, 둥근 따옴표·낫표 뒤 귀속 구문을 **한 번도** 인식하지 못하고 있었습니다.
+- [PR #199](https://github.com/epoko77-ai/im-not-ai/pull/199) — 분할 복원의 명제 중복, P5 서법 거짓 FAIL(`수 있으며`·`지켜야 하므로`), '하였' 거짓 통과 세 건.
+- [PR #200](https://github.com/epoko77-ai/im-not-ai/pull/200) — Claude 경로에만 있던 결정적 복원 3단계를 Codex 경로에 넣고, Claude heavy 청크 경로의 세 군데 어긋남(진단 없는 입력 재사용, 단일 청크 재조립 생략, 청크별 summary 블록 누적)을 바로잡았습니다.
+- [PR #201](https://github.com/epoko77-ai/im-not-ai/pull/201) — 룰북·어휘 사전이 실행 모델에게 서로 반대로 지시하던 곳. 처방이 다른 AI 티를 새로 만들던 사례(대구 주입·register 상향)를 표로 정리하고 115개 예문 전수 회귀 테스트를 붙였습니다. [PR #208](https://github.com/epoko77-ai/im-not-ai/pull/208) 로 통합.
+
+### [@chordpli](https://github.com/chordpli)
+
+**기여**: 실측으로 처방을 되돌린 두 건.
+
+- [PR #174](https://github.com/epoko77-ai/im-not-ai/pull/174) — H-4 "즉": 문서당 2회 상한이 오히려 사람 글을 더 많이 건다는 것을 실측(사람 2.12 vs Claude 0.74~1.17회/만자)하고, 쓰임 기준으로 바꿨습니다. 대체어 변주("말하자면·다시 말해")는 사람이 거의 쓰지 않아 새 티가 된다는 근거로 폐기하고, 「한글 맞춤법」 문장 부호 해설을 근거로 붙였습니다.
+- [PR #173](https://github.com/epoko77-ai/im-not-ai/pull/173) — D-14 감각 술어 처방의 관용구 예시("정곡을 찌른다")가 원문에 없던 관용구를 주입하던 것을 "원문에 근거가 있을 때만 풀어 쓴다"로 좁히고 어휘 사전 X-04 와 통일. "AI 는 '또한'만 쓴다"는 서술도 반증해 정정했습니다.
+- 두 PR 모두 리뷰 요청 전부를 하루 만에 반영해 오셨습니다.
+
+### [@eunjin-2](https://github.com/eunjin-2)
+
+**기여**: `update.sh` 가 업데이트를 끝내지 못하던 두 자리.
+
+- [PR #191](https://github.com/epoko77-ai/im-not-ai/pull/191) — macOS 기본 bash 3.2 는 UTF-8 로케일에서 한글을 변수명 문자로 읽어 `$BEHIND개` 가 unbound variable 로 죽습니다(`--check` 보다 앞이라 감지조차 안 됨). 밀린 커밋이 10개를 넘으면 `head` 때문에 SIGPIPE 로 멈췄습니다. 두 줄로 고쳤습니다.
+
+### [@SeoulBhin](https://github.com/SeoulBhin)
+
+**기여**: 각주 게이트 오탐 두 건.
+
+- [PR #192](https://github.com/epoko77-ai/im-not-ai/pull/192) — [Issue #176](https://github.com/epoko77-ai/im-not-ai/issues/176). 「1) 2) 3)」 번호 목록을 각주 정의로 읽어 목록 안 쉼표 하나 지운 윤문이 FAIL 나던 것을, 본문에 같은 번호 표지가 있을 때만 정의로 보도록 고쳤습니다. 위첨자·대괄호 표지 원고의 보호가 빠지지 않게 하고, 「30m²」 같은 단위 위첨자는 표지에서 뺐습니다.
+- [PR #194](https://github.com/epoko77-ai/im-not-ai/pull/194) — [Issue #193](https://github.com/epoko77-ai/im-not-ai/issues/193)(직접 제보). 같은 번호 표시가 두 번 나오면 원문을 그대로 넣어도 `footnote_anchor` 가 나던 항등성 위반을, k번째 표시끼리 비교하도록 고쳤습니다.
+
+### [@dennis7676](https://github.com/dennis7676)
+
+**기여**: 삭제된 참고 파일의 이력 표시.
+
+- [PR #202](https://github.com/epoko77-ai/im-not-ai/pull/202) — v1.2·v1.3 이력에 나오는 참고 파일 4개가 v1.5 에서 삭제(`69229af`)됐음을 README 와 분류 체계에 적고, 현재 후보 기록(`taxonomy-candidates.md`)으로 연결했습니다.
+
+### [@jaemin0619](https://github.com/jaemin0619)
+
+**기여**: 자체 대조 코퍼스 실측 — 유리하지 않은 결과도 그대로 기록.
+
+- [PR #203](https://github.com/epoko77-ai/im-not-ai/pull/203) — C-13 단언형 문장 헤딩 신설(AI 60편 9.1% vs 사람 109편 0.4%). 잡힌 36건을 전부 눈으로 확인하고, 사람 쪽이 위키 계열이라 장르가 다르다는 한계를 먼저 밝혔습니다. [PR #208](https://github.com/epoko77-ai/im-not-ai/pull/208) 로 통합.
+- [PR #204](https://github.com/epoko77-ai/im-not-ai/pull/204) — C-10 처방이 콜론 대신 대시를 권해 J-3(대시 남용)을 새로 만들던 것.
+- [PR #205](https://github.com/epoko77-ai/im-not-ai/pull/205) — [#34](https://github.com/epoko77-ai/im-not-ai/pull/34)(K-1 가운뎃점)를 hold 할 때 요청한 측정. 결과가 역방향(사람이 더 씀)이라 패턴은 넣지 않고 후보 행에 측정값과 다음 검증 방향만 적었습니다.
+
+### [@jalnanco](https://github.com/jalnanco)
+
+**기여**: 성능 결함과 세 플랫폼 감사.
+
+- [PR #206](https://github.com/epoko77-ai/im-not-ai/pull/206) — 관형절 계수가 공백 없는 긴 한글 덩어리에서 O(n²) 이던 것을 선형으로(3만 자 4.11초 → 0.001초). 임의 문자열 8,000개로 기존 결과와 불일치 0 을 확인했습니다.
+- [PR #207](https://github.com/epoko77-ai/im-not-ai/pull/207) — Claude·Codex·Gemini 설치·룰·보안 감사 하네스로 찾은 8건: GEMINI.md 심각도·자체검증 정합, Gemini 에만 없던 프롬프트 인젝션 철칙, 런타임 에이전트 3종의 도구 최소 권한(`tools: Read, Write`), live 테스트 opt-in 등. 받기 어려운 커밋은 빼도 되게 항목별로 나누고, 설계와 부딪힐 수 있는 커밋을 먼저 밝혀 두었습니다.
 
 ## 이슈로 기여해 주신 분들
 
@@ -346,7 +470,7 @@ PR 없이 이슈·외부 포트만으로 기여해 주신 분들입니다.
 
 **기여**: Windows + 마켓플레이스 설치 환경에서 light 경로를 end-to-end 로 완주하며 **SKILL.md 지시대로 했을 때 재현되는 결함 2건** 제보.
 
-- [Issue #84](https://github.com/epoko77-ai/im-not-ai/issues/84) — **아직 미처리 상태입니다.**
+- [Issue #84](https://github.com/epoko77-ai/im-not-ai/issues/84) — 해결돼 닫혔습니다. 스크립트 경로는 `${SKILL_ROOT}` 절대화, references 경로는 @jckproduct-ai 의 [PR #88](https://github.com/epoko77-ai/im-not-ai/pull/88), 콘솔 인코딩은 `scripts/console.py` 의 UTF-8 강제로 고쳤습니다.
   - ① `SKILL.md` 의 `python3 scripts/...` 상대 실행이 마켓플레이스 설치에서 항상 실패. 스크립트는 플러그인 루트에 있는데 지시는 cwd 기준이라 둘이 일치할 수 없습니다(해당 지시 5곳). [#71](https://github.com/epoko77-ai/im-not-ai/issues/71)→[#78](https://github.com/epoko77-ai/im-not-ai/pull/78) 이 `--run-dir` 를 cwd 기준으로 고치면서, 같은 명령줄 안에서 **스크립트 경로는 저장소 기준 / 데이터 경로는 cwd 기준**으로 기준이 갈렸다는 지적입니다. `CLAUDE_PLUGIN_ROOT` 가 Bash 도구 안에서 비어 있음도 함께 확인해 주셨습니다.
   - ② 한국어 Windows 콘솔(cp949)에서 `verify_gates.py` 가 em-dash(U+2014) 출력 첫 줄에 `UnicodeEncodeError` 로 죽고, 그 `exit=1` 이 게이트 판정표의 `1`(경고 → finalize 승급)과 겹칩니다. **검증이 죽었는데 오케스트레이터는 정상 흐름으로 읽습니다.** 파일 I/O 는 37곳 전부 `encoding="utf-8"` 이라 데이터 손상은 없다는 것과, `PYTHONIOENCODING=utf-8` 우회까지 함께 확인해 주셨습니다.
   - "조용히 무력화된 채 정상 흐름을 탄다"는 형태의 실패는 이 저장소가 가장 경계하는 종류입니다([Issue #43](https://github.com/epoko77-ai/im-not-ai/issues/43)·[Issue #59](https://github.com/epoko77-ai/im-not-ai/issues/59) 와 같은 렌즈).
@@ -357,6 +481,24 @@ PR 없이 이슈·외부 포트만으로 기여해 주신 분들입니다.
 
 - [Issue #14](https://github.com/epoko77-ai/im-not-ai/issues/14) — RubyLLM 기반으로 스킬을 붙여, `RubyLLM.chat.with_skills.ask('이 AI 글 자연스럽게 윤문해줘: ' + ...)` 한 줄로 발동하게 만드셨습니다([구현 PR](https://github.com/stadia/ra-news/pull/680)). SKILL.md 와 에이전트 정의는 본체와 큰 차이 없이 그대로 쓰셨습니다.
 - CLI 런타임이 아니라 **웹 서비스 백엔드**에 스킬을 얹은 첫 사례입니다.
+
+### [@youngwoo-0513](https://github.com/youngwoo-0513)
+
+**기여**: 「~에 의해」 피동 탐지 결함의 두 원인을 짚은 제보.
+
+- [Issue #131](https://github.com/epoko77-ai/im-not-ai/issues/131) — `by_passive_count`(T2a)가 피동 대부분을 놓치는 원인을 NFC 종성 결합 어미와 어절 경계 두 가지로 특정하고 재현 6건을 붙였습니다. @helenanova 의 [PR #139](https://github.com/epoko77-ai/im-not-ai/pull/139) 가 이 이슈를 그대로 고쳤습니다.
+
+### [@lightofjeju](https://github.com/lightofjeju)
+
+**기여**: 번호 목록이 각주 정의로 오인되던 오탐 제보.
+
+- [Issue #176](https://github.com/epoko77-ai/im-not-ai/issues/176) — 쉼표 하나(문자율 0.7%)만 바꾼 정상 윤문이 `footnote_def` 로 FAIL 나는 재현과 해결 방향 두 가지를 제안했습니다. 첫째 안이 @SeoulBhin 의 [PR #192](https://github.com/epoko77-ai/im-not-ai/pull/192) 로 반영됐습니다.
+
+### [@kaicot](https://github.com/kaicot)
+
+**기여**: `/humanize-redo` 가 은퇴한 에이전트를 부르던 결함 제보.
+
+- [Issue #158](https://github.com/epoko77-ai/im-not-ai/issues/158) — v2.1 에 은퇴한 에이전트와 더는 생성되지 않는 산출물을 부르는 `/humanize-redo`, 에이전트 문서끼리 어긋난 호출 상한·패턴 수를 짚었습니다. 수정은 [PR #160](https://github.com/epoko77-ai/im-not-ai/pull/160) 에서 마무리 중입니다.
 
 ## 기여하기
 
