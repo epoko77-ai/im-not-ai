@@ -693,6 +693,45 @@ def antithesis_count(text: str) -> int:
     return len(_ANTITHESIS_RE.findall(text))
 
 
+# C-13 단언형 문장 헤딩: 마크다운 소제목(## 이하)이 서술 종결로 끝나는 줄.
+# 문서 제목(#)은 세지 않는다. 질문형("~인가?", "~할까")은 사람 글(문답집·FAQ)에도
+# 비슷한 비율로 나와(2026-11-30 실측 AI 1.8% vs 사람 1.3%) 뺀다.
+_HEADING_LINE_RE = re.compile(r"^[ \t]{0,3}#{2,6}[ \t]+(.+?)[ \t]*#*[ \t]*$", re.M)
+_HEADING_NUMBER_RE = re.compile(r"^(?:\d+(?:\.\d+)*|[IVXⅠ-Ⅹ]+)[.)]?\s*")
+_DECLARATIVE_END_RE = re.compile(
+    r"(?:[는한된있없였었했겠진난온간졌렸왔이운인친낸본둔준쓴든딘른]다"
+    r"|[어아해에예세워줘봐]요|죠|하라|하자|합시다|니다)[.!…\"”']*$"
+)
+# 끝 글자 목록으로 못 잡는 '~다' 술어(필요하다·넘어선다·이긴다·새기다). 여러 어절 제목의
+# 마지막 어절이 '다'로 끝나면 술어로 보되, '다'로 끝나는 명사는 뺀다.
+_DA_END_RE = re.compile(r"[가-힣]다[.!…\"”']*$")
+_NOUNS_ENDING_DA = frozenset({"바다", "캐나다", "판다", "소다", "네바다", "플로리다", "우간다", "르완다", "그레나다"})
+
+
+def _is_declarative_heading(title: str) -> bool:
+    if _DECLARATIVE_END_RE.search(title):
+        return True
+    words = title.split()
+    if len(words) < 2 or not _DA_END_RE.search(words[-1]):
+        return False
+    return words[-1].rstrip(".!…\"”'") not in _NOUNS_ENDING_DA
+
+
+def declarative_heading_count(text: str) -> int:
+    """C-13 단언형 문장 헤딩 카운트("## 글쓰기는 생각하는 훈련이다" 류).
+
+    소제목 줄만 본다. 굵게(**)·백틱과 앞 번호("2.1", "Ⅱ.")는 벗기고 판정한다.
+    절대치 판정용이 아니다. 문서당 2회 이상일 때만 진단 후보로 쓴다.
+    """
+    n = 0
+    for m in _HEADING_LINE_RE.finditer(text):
+        title = re.sub(r"\*\*|__|`", "", m.group(1)).strip()
+        title = _HEADING_NUMBER_RE.sub("", title).strip()
+        if title and _is_declarative_heading(title):
+            n += 1
+    return n
+
+
 # ---------------------------------------------------------------------------
 # === CHANGE RATE (철칙 #4 게이트 SSOT) ===
 # ---------------------------------------------------------------------------
@@ -807,6 +846,8 @@ def compute_all_v2(
         # C-8 대구 카운트 — 진단 앵커로만 노출. baseline placeholder라 z는
         # None이어도 무방. 판정은 before/after 전멸 비교로만 한다.
         "antithesis_count": antithesis_count(text),
+        # C-13 단언형 문장 헤딩 — 진단 앵커. baseline 없음(z 미산출).
+        "declarative_heading_count": declarative_heading_count(text),
     }
     interference = interference_index(text)
 
