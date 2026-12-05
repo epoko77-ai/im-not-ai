@@ -107,7 +107,7 @@ class LexiconTests(unittest.TestCase):
                         self.assertLessEqual(i3n, i30, "I-3 '~다는 뜻이다' 주입")
                         # 주장 강도 — 당위·완곡 표지 수가 바뀌면 서법이 바뀐 것이다(철칙: 강도 보존).
                         # P5 는 감소만 잡으므로 증가(강도 상향)는 여기서 막는다.
-                        if e["id"] in self.MODALITY_DIFF_UNDER_REVIEW:
+                        if e["id"] in self.MODALITY_DIFF_UNDER_REVIEW | self.CAPABILITY_SU_ISS:
                             continue
                         base = src if src is not None else e["test_positive"]
                         self.assertEqual(count_modality(t), count_modality(base), "서법 표지 수 변경")
@@ -119,6 +119,12 @@ class LexiconTests(unittest.TestCase):
         "AST-36", "AST-37", "AST-44", "AST-61",
         "L-04", "L-06", "L-13", "L-33", "L-51", "X-09",
     })
+
+    # 능력·가능의 '수 있'(관형형 "쓸 수 있는 방법", "-게" 형 "공감할 수 있게")이 든 예문.
+    # #199 가 HEDGE_RE 를 '수 있' 활용형 전부로 넓힌 뒤 완곡 표지로 세지게 됐다. 확신도를
+    # 낮추는 완곡이 아니라 능력 서술이라 강도 변경이 아니다(위 목록의 '알 수 있다'와 같은
+    # 사전 판정의 한계). 게이트가 능력·완곡을 가르게 되면 이 목록을 비운다.
+    CAPABILITY_SU_ISS = frozenset({"AST-19", "AST-64", "L-28", "L-32"})
 
     def test_how_keeps_strength_and_conclusion_markers(self):
         """'방식'이 권고를 명령·청유로 올리거나 다른 귀결 표지로 바꿔 끼우라고 하지 않는다.
@@ -211,6 +217,16 @@ class RestoreTests(unittest.TestCase):
         # 원문 한 문장이 둘로 쪼개진 경우 — 되돌리면 나머지 조각과 명제가 중복된다 → 보류
         before = "규제 비용이 늘면서 중소기업의 부담이 커졌다는 점이 분명히 드러난다."
         after = "규제 비용 위에 새 의무가 얹히면서 중소기업 부담이 커졌다. 이 점이 분명히 드러난다."
+        fixed, restored, skipped = ll.restore(before, after)
+        self.assertEqual(restored, [])
+        self.assertEqual(fixed, after)
+        self.assertTrue(any("분할" in s["reason"] for s in skipped), skipped)
+
+    def test_no_restore_when_split_changes_particles(self):
+        # 분할하며 조사까지 바꾸면 겹치는 어절이 1개뿐이어도 분할이다 — 되돌리면
+        # "조직 성과도 덩달아 높아진다"가 원문 문장 뒤에 중복으로 남는다 → 보류
+        before = "이 교육 과정은 직원의 숨은 능력을 끌어내고 조직의 성과도 함께 높인다."
+        after = "이 교육 과정은 직원의 숨은 잠재력을 잠금 해제한다. 조직 성과도 덩달아 높아진다."
         fixed, restored, skipped = ll.restore(before, after)
         self.assertEqual(restored, [])
         self.assertEqual(fixed, after)
