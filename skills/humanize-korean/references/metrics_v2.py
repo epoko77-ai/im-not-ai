@@ -543,6 +543,23 @@ def deul_overuse_rate(text: str) -> float:
     return hits / len(toks)
 
 
+def _count_nonoverlap(rx: "re.Pattern[str]", s: str) -> int:
+    """``len(rx.findall(s))`` 와 같은 값을 선형 시간에 센다(``rx`` 는 ``[가-힣]+`` 로 시작하는 패턴).
+
+    findall 은 공백 없는 긴 한글 덩어리에서 매 위치마다 덩어리 끝까지 갔다 돌아와 O(n²) 이 된다
+    (3만 자 5.7초). 같은 덩어리 안에서는 앞 위치가 실패하면 뒤 위치도 실패하므로, 시작점은
+    ① 직전 일치가 끝난 자리 ② 한글이 아닌 글자 바로 뒤(어절 첫 글자) 둘만 보면 된다.
+    """
+    head = re.compile(r"(?<![가-힣])(?:" + rx.pattern + r")")
+    n, pos = 0, 0
+    while True:
+        m = rx.match(s, pos) or head.search(s, pos)
+        if not m:
+            return n
+        n += 1
+        pos = m.end() if m.end() > pos else pos + 1
+
+
 def relative_clause_nesting(text: str) -> int:
     """T5: count of sentences with relative-clause nesting depth >= 3.
 
@@ -560,8 +577,7 @@ def relative_clause_nesting(text: str) -> int:
     adnominal_re = re.compile(r"[가-힣]+(?:ㄴ|는|ㄹ|던|한|된|할|될|온|간)\s+[가-힣]")
     matches_per_sent = []
     for s in sents:
-        m = adnominal_re.findall(s)
-        matches_per_sent.append(len(m))
+        matches_per_sent.append(_count_nonoverlap(adnominal_re, s))
     return sum(1 for c in matches_per_sent if c >= 3)
 
 
