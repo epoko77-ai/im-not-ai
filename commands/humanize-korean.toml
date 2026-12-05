@@ -1,3 +1,4 @@
+description = "AI가 쓴 한글 텍스트의 AI 티를 빼고 자연스럽게 윤문합니다"
 prompt = """
 아래 한글 텍스트를 GEMINI.md에 정의된 Humanize Korean 룰에 따라 윤문하세요.
 
