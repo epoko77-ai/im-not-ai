@@ -1,0 +1,121 @@
+{
+  "label": "K-1 가운뎃점(·) 나열 측정 (사람 vs AI 생성 초고)",
+  "captured_at": "2026-11-30",
+  "candidate": "taxonomy-candidates.md K-1",
+  "definitions": {
+    "middot_per_1k": "본문 가운뎃점 수 / 1천 어절. 헤딩과 표 줄은 뺀다.",
+    "chain3_per_1k": "세 항목 이상을 가운뎃점으로 이은 덩어리 수 / 1천 어절. 정규식 [가-힣A-Za-z0-9]+(?:\\s*·\\s*[가-힣A-Za-z0-9]+){2,}",
+    "multiword_item_per_1k": "가운뎃점 두 개 사이 항목이 띄어쓰기를 품은 경우(K-1 정의의 다어절 항목) / 1천 어절. 정규식 ·[가-힣A-Za-z0-9]{1,12}(?: [가-힣A-Za-z0-9]{1,12}){1,3}· (정밀도 낮음, hand_check 참조)"
+  },
+  "provenance": {
+    "ai": "C-13 기준선(2026-11-30-declarative-heading-calibration.json, PR 별도)과 같은 60편. claude CLI --print, haiku·sonnet·opus 각 20편, --setting-sources \"\" 와 중립 시스템 프롬프트. 윤문 산출물이 아니라 새로 생성한 초고다.",
+    "human": "한국어 위키백과 37편·위키뉴스 38편·위키책 34편의 2022-06-01 이전 마지막 판. CC BY-SA(위키뉴스 CC BY). 본문 미수록, 문서 제목은 C-13 기준선 파일에 있다.",
+    "caveat": "K-1 원 실증은 윤문 run 의 탐지·충실도 감사 기록(afternoon-platform 2026-09-22-001)이다. 이 측정은 생성 초고만 봤으므로 '윤문이 다어절 구를 가운뎃점으로 바꿔 넣는가'는 답하지 못한다."
+  },
+  "results": {
+    "ai_haiku": {
+      "docs": 20,
+      "eojeols": 5386,
+      "middot_per_1k": 0.74,
+      "chain3_per_1k": 0.19,
+      "multiword_item_per_1k": 0.0,
+      "docs_middot_ge5": 0,
+      "docs_multiword_item_ge1": 0
+    },
+    "ai_sonnet": {
+      "docs": 20,
+      "eojeols": 6339,
+      "middot_per_1k": 4.42,
+      "chain3_per_1k": 0.32,
+      "multiword_item_per_1k": 0.0,
+      "docs_middot_ge5": 2,
+      "docs_multiword_item_ge1": 0
+    },
+    "ai_opus": {
+      "docs": 20,
+      "eojeols": 5184,
+      "middot_per_1k": 1.93,
+      "chain3_per_1k": 0.19,
+      "multiword_item_per_1k": 0.0,
+      "docs_middot_ge5": 0,
+      "docs_multiword_item_ge1": 0
+    },
+    "ai_all": {
+      "docs": 60,
+      "eojeols": 16909,
+      "middot_per_1k": 2.48,
+      "chain3_per_1k": 0.24,
+      "multiword_item_per_1k": 0.0,
+      "docs_middot_ge5": 2,
+      "docs_multiword_item_ge1": 0
+    },
+    "human_wikipedia": {
+      "docs": 37,
+      "eojeols": 81661,
+      "middot_per_1k": 5.11,
+      "chain3_per_1k": 0.91,
+      "multiword_item_per_1k": 0.15,
+      "docs_middot_ge5": 11,
+      "docs_multiword_item_ge1": 5
+    },
+    "human_wikinews": {
+      "docs": 38,
+      "eojeols": 8711,
+      "middot_per_1k": 2.3,
+      "chain3_per_1k": 0.11,
+      "multiword_item_per_1k": 0.0,
+      "docs_middot_ge5": 1,
+      "docs_multiword_item_ge1": 0
+    },
+    "human_wikibooks": {
+      "docs": 34,
+      "eojeols": 44802,
+      "middot_per_1k": 0.74,
+      "chain3_per_1k": 0.04,
+      "multiword_item_per_1k": 0.02,
+      "docs_middot_ge5": 2,
+      "docs_multiword_item_ge1": 1
+    },
+    "human_all": {
+      "docs": 109,
+      "eojeols": 135174,
+      "middot_per_1k": 3.48,
+      "chain3_per_1k": 0.57,
+      "multiword_item_per_1k": 0.1,
+      "docs_middot_ge5": 14,
+      "docs_multiword_item_ge1": 6
+    }
+  },
+  "findings": [
+    "가운뎃점 전체 밀도는 사람(3.48)이 AI(2.48)보다 높다. 위키백과가 5.11로 가장 높고, 모델 편차가 크다(haiku 0.74, sonnet 4.42, opus 1.93).",
+    "다어절 항목은 양쪽 모두 드물다. 세 항목 이상 묶음 안쪽은 AI 0건, 사람 6건(손 확인). 두 항목짜리는 AI 3건이 있다(사람 쪽은 미집계).",
+    "따라서 가운뎃점 빈도를 생성 초고의 AI 티 지표로 쓰면 사람 글을 더 잡는다. 다어절 항목 쪽은 이 표본으로 결론을 내지 못한다. #34 hold 사유(과잉탐지 위험)와 같은 방향이다."
+  ],
+  "prompts": [
+    "p01",
+    "p02",
+    "p03",
+    "p04",
+    "p05",
+    "p06",
+    "p07",
+    "p08",
+    "p09",
+    "p10",
+    "p11",
+    "p12",
+    "p13",
+    "p14",
+    "p15",
+    "p16",
+    "p17",
+    "p18",
+    "p19",
+    "p20"
+  ],
+  "hand_check": {
+    "multiword_item_regex": "사람 13건 중 실제 다어절 항목 6건, 오탐 7건(서로 다른 가운뎃점 묶음 사이를 한 항목으로 이음. 예: '확대·현대화에 불구하고 경제·사회', '6·25 사변 혹은 6·25'). AI 0건.",
+    "two_item_phrases_ai": "정규식은 세 항목 이상 묶음 안쪽만 본다. AI 60편의 가운뎃점 37곳을 모두 읽어 두 항목짜리 다어절 사례를 셌다: 3건('신용정보 조회 중지·사기 예방 서비스', '모바일·원격 근무 대응', '요청 사항·기한'). 사람 쪽 두 항목짜리는 세지 않았다.",
+    "note": "다어절 항목 수치는 표본이 작고 정규식 정밀도가 낮아 판정 근거로 쓰기 어렵다. 판정에 쓴 것은 가운뎃점 전체 밀도(사람 3.48 > AI 2.48)다."
+  }
+}

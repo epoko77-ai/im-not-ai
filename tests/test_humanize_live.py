@@ -5,6 +5,7 @@
 러너(`run_humanize_gated`)가 같은 문턱으로 흉내 낸다 — 그쪽은 `test_pipeline_scripts.py`가 얼린 윤문본으로 검증한다. test_humanize_e2e.py(얼린 fixture)와 달리
 매번 스킬을 새로 실행하므로, 스킬/룰이 망가지면 여기서 실패한다.
 
+- `HUMANIZE_LIVE=1` 일 때만 돈다(opt-in) — `pytest tests/` 가 구독 사용량을 몰래 쓰지 않게.
 - `claude` CLI 없으면 전체 skip → 바닐라 CI(크레덴셜 없음)에서도 안전.
 - CLI 가 있어도 호출이 타임아웃하면 skip — 판정 불가를 회귀로 오인하지 않는다.
   단 **출력 계약 위반(센티넬 파싱 실패)은 skip 하지 않고 실패**로 남긴다
@@ -14,7 +15,7 @@
     - HUMANIZE_LIVE_K=1      빠른 단발 확인이 필요할 때만 반복 수를 낮춤
     - HUMANIZE_LIVE_IDS=fx_b_heavy,fx_pat_c11_ending_comma   부분 실행(빠른 검증)
 
-실행: python3 -m unittest test_humanize_live
+실행: HUMANIZE_LIVE=1 python3 -m unittest test_humanize_live
 """
 from __future__ import annotations
 
@@ -35,6 +36,7 @@ _ONLY = {s for s in os.environ.get("HUMANIZE_LIVE_IDS", "").split(",") if s}
 _K = int(os.environ.get("HUMANIZE_LIVE_K", "3"))
 
 
+@unittest.skipIf(os.environ.get("HUMANIZE_LIVE") != "1", "HUMANIZE_LIVE=1 일 때만 실행(실제 claude -p 호출)")
 @unittest.skipIf(hr.CLAUDE_BIN is None, "claude CLI 없음 — live 통합 테스트 skip")
 class HumanizeLiveTests(unittest.TestCase):
     def _assert_output(self, fx: dict, out: str) -> None:
