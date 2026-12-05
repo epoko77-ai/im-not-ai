@@ -346,7 +346,7 @@ v1.2 회차 기여는 위 「v1.2 외부 기여자」 항목에 있습니다. �
 
 ## v2.3.x~v2.4 외부 기여자 (2026-09~12)
 
-이 회차는 **결정적 게이트·복원기의 오탐과 누락을 외부에서 가장 많이 잡아 준 회차**입니다. 거의 모든 PR 이 "수정 전 빨간불 → 수정 후 초록불" 회귀 테스트와, 고치지 않은 것과 그 이유를 함께 가져왔습니다. 2026-12-05 정리 때 외부 PR 17건을 한 번에 받았습니다.
+이 회차는 **결정적 게이트·복원기의 오탐과 누락을 외부에서 가장 많이 잡아 준 회차**입니다. 거의 모든 PR 이 "수정 전 빨간불 → 수정 후 초록불" 회귀 테스트와, 고치지 않은 것과 그 이유를 함께 가져왔습니다. 2026-12-05 정리 때 외부 PR 18건을 한 번에 받았습니다.
 
 ### [@junhwanjang](https://github.com/junhwanjang)
 
@@ -461,6 +461,12 @@ v1.2 회차 기여는 위 「v1.2 외부 기여자」 항목에 있습니다. �
 
 - [PR #206](https://github.com/epoko77-ai/im-not-ai/pull/206) — 관형절 계수가 공백 없는 긴 한글 덩어리에서 O(n²) 이던 것을 선형으로(3만 자 4.11초 → 0.001초). 임의 문자열 8,000개로 기존 결과와 불일치 0 을 확인했습니다.
 - [PR #207](https://github.com/epoko77-ai/im-not-ai/pull/207) — Claude·Codex·Gemini 설치·룰·보안 감사 하네스로 찾은 8건: GEMINI.md 심각도·자체검증 정합, Gemini 에만 없던 프롬프트 인젝션 철칙, 런타임 에이전트 3종의 도구 최소 권한(`tools: Read, Write`), live 테스트 opt-in 등. 받기 어려운 커밋은 빼도 되게 항목별로 나누고, 설계와 부딪힐 수 있는 커밋을 먼저 밝혀 두었습니다.
+
+### [@cryptaliac](https://github.com/cryptaliac)
+
+**기여**: v2.1~v2.3 개편 뒤 남아 있던 낡은 실행 계약 정리.
+
+- [PR #160](https://github.com/epoko77-ai/im-not-ai/pull/160) — `/humanize-redo` 가 은퇴한 에이전트(`korean-style-rewriter`·`content-fidelity-auditor`)와 더는 만들지 않는 파일을 부르던 버그([#158](https://github.com/epoko77-ai/im-not-ai/issues/158))를 현행 heavy 재실행 경로로 고쳤습니다. finalizer·monolith 의 도구 호출 상한을 실제 호출 수에 맞추고, 에이전트·규칙집·문서에 흩어진 패턴 수와 게이트 서술을 저장소와 맞췄습니다. 주제별 커밋 5개로 나눠 골라 받을 수 있게 했고, 고치지 않은 설계 판단 4건을 따로 적어 두었습니다. [PR #210](https://github.com/epoko77-ai/im-not-ai/pull/210) 으로 통합.
 
 ## 이슈로 기여해 주신 분들
 
