@@ -22,7 +22,7 @@ description: AI(ChatGPT·Claude·Gemini 등)가 쓴 한글 텍스트를 "사람�
 
 ## Phase 0: 컨텍스트 확인 및 경로 결정
 
-작업 시작 시 가장 먼저 다음 한 줄을 사용자에게 출력한다.
+Phase 1의 shim이 끝나 경로가 확정되면 곧바로 다음 한 줄을 사용자에게 출력한다.
 
 ```
 humanize-korean v2.4 — 경로: {light|standard|heavy} ({route_hint|사용자 지정}) / run_id: {YYYY-MM-DD-NNN-TAG}
@@ -95,7 +95,7 @@ SKILL_ROOT="$(d="$(cd -P "${CLAUDE_SKILL_DIR}" && pwd)"; \
 
 1. cwd 기준 `_workspace/{run_id}/` 생성
 2. 입력 텍스트를 `01_input.txt`에 저장
-   - **챗봇 잔재 위생 (v2.6)**: 저장 전에 챗봇 프레임 문장이 섞여 있으면 벗겨낸다 — 머리("물론입니다!", "다음은 ~입니다:", "요청하신 내용을 정리하면"), 꼬리("도움이 되셨길 바랍니다", "추가 질문이 있으시면"), 지식 한계 면책("제 지식은 ~까지입니다"). 실사용자는 챗봇 출력을 그대로 붙여넣는 일이 많고, 이 문장들은 본문이 아니므로 제거해도 의미 손실이 0이다. 본문 안에 자연스럽게 녹아 있는 유사 표현은 건드리지 않는다.
+   - **챗봇 잔재 위생**: 저장 전에 챗봇 프레임 문장이 섞여 있으면 벗겨낸다 — 머리("물론입니다!", "다음은 ~입니다:", "요청하신 내용을 정리하면"), 꼬리("도움이 되셨길 바랍니다", "추가 질문이 있으시면"), 지식 한계 면책("제 지식은 ~까지입니다"). 실사용자는 챗봇 출력을 그대로 붙여넣는 일이 많고, 이 문장들은 본문이 아니므로 제거해도 의미 손실이 0이다. 본문 안에 자연스럽게 녹아 있는 유사 표현은 건드리지 않는다.
 3. 첫 300자로 장르 자동 추정 (사용자 명시 시 우선)
 4. 사전 처리 shim을 Bash로 1회 실행:
    ```
@@ -186,7 +186,7 @@ finalize는 추가 LLM 콜이다. 다음 조건에서만 실행한다:
 | 사용자가 검증·증적을 명시 요청 | 실행 |
 | light·standard의 그 외 모든 경우 | **생략** — `verify_gates.py` 결정적 게이트가 과윤문을 확인 |
 
-**진단 파일이 없을 때(Light 승급).** Light 경로는 `02_diagnosis.md`를 만들지 않는다. Light에서 승급 조건에 걸리면 **`diagnosis_path` 없이** `humanize-finalizer`를 호출한다 — 진단을 만들려고 콜을 추가하지 않는다. finalize의 본체(의미 보존 15항 + 자연성)는 원문↔윤문본 직접 대조로 성립하므로 진단 없이도 온전히 동작하며, 이 경우 도구 호출은 3회로 줄어든다. (Light가 승급하는 상황은 애초에 "예상보다 많이 고쳤다"이므로, 겨냥 대상을 새로 진단하는 것보다 고친 결과를 검증하는 것이 맞다.)
+**진단 파일이 없을 때(Light 승급).** Light 경로는 `02_diagnosis.md`를 만들지 않는다. Light에서 승급 조건에 걸리면 **`diagnosis_path` 없이** `humanize-finalizer`를 호출한다 — 진단을 만들려고 콜을 추가하지 않는다. finalize의 본체(의미 보존 15항 + 자연성)는 원문↔윤문본 직접 대조로 성립하므로 진단 없이도 온전히 동작하며, 이 경우 Read가 한 번 줄어든다. (Light가 승급하는 상황은 애초에 "예상보다 많이 고쳤다"이므로, 겨냥 대상을 새로 진단하는 것보다 고친 결과를 검증하는 것이 맞다.)
 
 ## Phase 2.4: 서법 국소 복원 (전 경로 공통, 게이트 **직전**)
 
@@ -257,8 +257,8 @@ exit code로 분기한다 (0/1/2/3 의미는 기존 게이트와 동일):
 
 | exit | 판정 | 후속 |
 |---|---|---|
-| 0 | 수렴 — 4축 모두 통과 | 결과 전달 진행 |
-| 1 | 경고 — 문자율 30~50% / S1 목표 미달·과교정 / 대구 전멸 / golden FAIL | 결과 전달 + **해당 축 고지** + finalize 승급 |
+| 0 | 수렴 — 전 축 통과 | 결과 전달 진행 |
+| 1 | 경고 — 문자율 30~50% / S1 목표 미달·과교정 / 대구 전멸 / golden FAIL / 서법(당위·추측) 감소 | 결과 전달 + **해당 축 고지** + finalize 승급 |
 | 2 | 중단 — 문자율 ≥ 50% | **윤문본 채택 금지.** monolith에 롤백 지시 후 1회 재실행, 재차 2면 `hold_and_report` |
 | 3 | 판정 불가 | 입력 파일 확인 후 재시도. 게이트를 건너뛰지 않는다 |
 
@@ -365,6 +365,6 @@ exit code로 분기한다 (0/1/2/3 의미는 기존 게이트와 동일):
 - 정량 점수 shim: `${SKILL_ROOT}/scripts/prepare_monolith_input.py` — `${CLAUDE_SKILL_DIR}/references/metrics_v2.py`(실패 시 `metrics.py` fallback) + `${CLAUDE_SKILL_DIR}/references/baseline.json` 기반 사전 점수 + `route_hint` 산출
 - 텍스트 위생: `${SKILL_ROOT}/scripts/sanitize_text.py` — shim이 자동 호출(끄려면 `--no-sanitize`). 제로폭·bidi·특수공백 제거 + 한글 NFD→NFC 정규화를 `01_input.txt`에 반영해 이후 변경률 게이트·diff·글자수가 같은 기준을 쓰게 한다. 결정적 처리, LLM 0콜. 변경이 있으면 `00_sanitize.json` 기록. **AI 워터마크 제거 기능이 아니다** (CLAUDE.md 「AI 워터마킹에 대한 입장」 참조)
 - 분류 체계 본진 (SSOT — 유지보수·taxonomist 전용): [`${CLAUDE_SKILL_DIR}/references/ai-tell-taxonomy.md`](references/ai-tell-taxonomy.md) — 10대분류 × 86 패턴(활성 85 + A-17 hold) 전수. 런타임 콜은 이 파일을 직접 읽지 않는다
-- 윤문 처방 (진단 전용): [`${CLAUDE_SKILL_DIR}/references/rewriting-playbook.md`](references/rewriting-playbook.md) — 카테고리별 치환 레시피·장르별 허용 표
+- 윤문 처방 (유지보수 참고 — 런타임 콜은 읽지 않는다): [`${CLAUDE_SKILL_DIR}/references/rewriting-playbook.md`](references/rewriting-playbook.md) — 카테고리별 치환 레시피·장르별 허용 표
 - 학술 인용 외부 SSOT: [`${CLAUDE_SKILL_DIR}/references/scholarship.md`](references/scholarship.md) — v2.0 학자 인용·caveat verbatim 보존
 - 웹 서비스 스펙 (옵션): [`${CLAUDE_SKILL_DIR}/references/web-service-spec.md`](references/web-service-spec.md) — 웹 확장 시 로드
