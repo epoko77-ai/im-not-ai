@@ -236,6 +236,19 @@ class StructureCheckTests(unittest.TestCase):
         out = "## 배경\n\n본문을 다듬었다."
         self.assertEqual(checks.check_headings(orig, out), [])
 
+    def test_heading_emoji_removed_passes(self) -> None:
+        # #216: C-5 처방대로 제목 앞 이모지만 지운 윤문은 제목을 잃은 것이 아니다.
+        orig = "# 🚀 숏폼 콘텐츠, 왜 지금 주목해야 하는가?\n\n본문이다."
+        out = "# 숏폼 콘텐츠, 왜 지금 주목해야 하는가?\n\n본문을 다듬었다."
+        self.assertEqual(checks.check_headings(orig, out), [])
+
+    def test_heading_decoration_does_not_hide_lost_words(self) -> None:
+        # 장식만 빼고 비교한다 — 제목에서 수치·낱말이 빠지면 여전히 FAIL 이다.
+        orig = "## ✅ 2024년 매출 분석\n\n본문이다."
+        out = "## 매출 분석\n\n본문이다."
+        codes = {x.code for x in checks.check_headings(orig, out)}
+        self.assertIn("heading_lost", codes)
+
     def test_numbered_prose_sentence_is_not_a_heading(self) -> None:
         orig = "1. 표본은 전국에서 모집했다.\n2. 응답률은 62%였다."
         self.assertEqual(checks.extract_headings(orig), [])

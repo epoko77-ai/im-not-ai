@@ -192,12 +192,24 @@ def extract_headings(text: str) -> list[tuple[str, str]]:
     return heads
 
 
+# 제목의 이모지·장식 기호(#216). C-5 처방이 제목에서 이모지를 지우라고 하므로 제목 비교에서 뺀다.
+# 이모지 결합 문자(ZWJ·VS16·키캡), 도형(■▶◆), 기타 기호·딩뱃(★✅), 기호·화살표(⭐), 그림 문자 블록만
+# 대상이다 — ℃·%·→ 같은 단위·수식 기호는 범위 밖이라 그대로 비교한다.
+_HEADING_DECORATION = re.compile(
+    "[\u200d\u20e3\ufe0f\u25a0-\u25ff\u2600-\u27bf\u2b00-\u2bff\U0001f000-\U0001faff]"
+)
+
+
+def _strip_decoration(line: str) -> str:
+    return _norm_ws(_HEADING_DECORATION.sub("", line))
+
+
 def check_headings(original: str, output: str) -> list[Failure]:
     fails: list[Failure] = []
-    out_lines = {_norm_ws(l) for l in output.splitlines() if l.strip()}
+    out_lines = {_strip_decoration(l) for l in output.splitlines() if l.strip()}
     out_joined = _norm_ws(output)
     for line, core in extract_headings(original):
-        if line in out_lines:
+        if _strip_decoration(line) in out_lines:
             continue
         if core in out_joined:
             fails.append(Failure(
