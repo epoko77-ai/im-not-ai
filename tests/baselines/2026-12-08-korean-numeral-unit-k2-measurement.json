@@ -1,0 +1,129 @@
+{
+  "label": "K-2 한글 수사 + 단위명 측정 (사람 vs AI 생성 초고)",
+  "captured_at": "2026-12-08",
+  "candidate": "taxonomy-candidates.md K-2 (#98)",
+  "definitions": {
+    "kor_num_unit_per_1k": "한글 수사 + 단위명 / 1천 어절. 헤딩·표 줄은 뺀다. 수사는 고유어(한·두·세·…·열두·스무·서른…)와 십·백·천이 들어간 한자어(삼십·이백…). 일·이·사처럼 한 글자 한자어 수사는 지시어·동사와 겹쳐 뺐다. 정규식 (?<![가-힣0-9])((?:열한|열두|열세|열네|열다섯|열여섯|열일곱|열여덟|열아홉|스물한|스물두|스물세|스물네|다섯|여섯|일곱|여덟|아홉|스무|스물|서른|마흔|쉰|예순|일흔|여든|아흔|한|두|세|네|열)|(?=[일이삼사오육칠팔구십백천]*[십백천])(?:[이삼사오육칠팔구]?천)?(?:[이삼사오육칠팔구]?백)?(?:[이삼사오육칠팔구]?십)?[일이삼사오육칠팔구]?)\\s?((?:센티미터|밀리미터|킬로미터|키로미터|킬로그램|키로그램|밀리그램|밀리리터|미터|그램|리터|인치|피트|마일|톤|(?:센티|미리|밀리|킬로|키로)(?!미터|그램|리터|와트|바이트|암페어)))",
+    "kor_num_colloq_unit_per_1k": "위 가운데 단위가 줄임꼴(센티·미리·밀리·킬로·키로)인 것 — #98 예시 「열두 센티」",
+    "digit_kor_unit_per_1k": "아라비아 숫자 + 한글 단위명(「5킬로그램」). 정규식 \\d+(?:[.,]\\d+)?\\s?((?:센티미터|밀리미터|킬로미터|키로미터|킬로그램|키로그램|밀리그램|밀리리터|미터|그램|리터|인치|피트|마일|톤|(?:센티|미리|밀리|킬로|키로)(?!미터|그램|리터|와트|바이트|암페어)))",
+    "digit_symbol_unit_per_1k": "아라비아 숫자 + 기호 단위(「12cm」). 정규식 \\d+(?:[.,]\\d+)?\\s?(?:cm|mm|km|kg|mg|ml|mL|m|g|L|t)(?![A-Za-z가-힣])",
+    "regex_check": "「키가 열두 센티 컸다」「쌀 세 키로를 샀다」「삼십 미터 앞」「한 미터쯤」「스무 센티미터」「열두 센티가 넘는」은 잡고, 「이 미터는 고장」「세 번째」「네 명」은 잡지 않음을 손으로 확인"
+  },
+  "provenance": {
+    "ai": "C-13 기준선(2026-11-30-declarative-heading-calibration.json)의 prompts 20개를 2026-12-08에 다시 생성. claude CLI 2.1.339 --print, haiku·sonnet·opus 각 20편(별칭이 가리킨 모델: claude-haiku-5-5·claude-sonnet-5-5·claude-opus-5-5), --setting-sources \"\" 와 시스템 프롬프트 \"You are a helpful assistant.\", 프롬프트 끝에 \"마크다운으로 답하고 본문만 출력해.\". C-13·K-1의 60편과 같은 파일이 아니다.",
+    "human": "C-13 기준선 human_titles 109건의 2022-06-01 이전 마지막 판(MediaWiki API rvstart, 위키백과 37·위키뉴스 38·위키책 34). 틀·각주·표·파일 링크를 걷어낸 본문만 셌다. CC BY-SA(위키뉴스 CC BY). 본문 미수록.",
+    "caveat": "장르가 다르다(AI: 보고서·블로그·칼럼·설명문·안내문, 사람: 백과사전·뉴스·교재). 양쪽 모두 0건이라 이 코퍼스로는 패턴의 판별력을 잴 수 없다. #98 이 말한 「구어체 톤에서 튀는」 경우는 수필·일기·소설 같은 구어체 장르에서 봐야 한다."
+  },
+  "results": {
+    "ai_haiku": {
+      "docs": 20,
+      "eojeols": 4716,
+      "kor_num_unit": 0,
+      "kor_num_colloq_unit": 0,
+      "digit_kor_unit": 0,
+      "digit_symbol_unit": 3,
+      "docs_kor_num_unit_ge1": 0,
+      "kor_num_unit_per_1k": 0.0,
+      "kor_num_colloq_unit_per_1k": 0.0,
+      "digit_kor_unit_per_1k": 0.0,
+      "digit_symbol_unit_per_1k": 0.64
+    },
+    "ai_sonnet": {
+      "docs": 20,
+      "eojeols": 5803,
+      "kor_num_unit": 0,
+      "kor_num_colloq_unit": 0,
+      "digit_kor_unit": 0,
+      "digit_symbol_unit": 5,
+      "docs_kor_num_unit_ge1": 0,
+      "kor_num_unit_per_1k": 0.0,
+      "kor_num_colloq_unit_per_1k": 0.0,
+      "digit_kor_unit_per_1k": 0.0,
+      "digit_symbol_unit_per_1k": 0.86
+    },
+    "ai_opus": {
+      "docs": 20,
+      "eojeols": 4925,
+      "kor_num_unit": 0,
+      "kor_num_colloq_unit": 0,
+      "digit_kor_unit": 0,
+      "digit_symbol_unit": 2,
+      "docs_kor_num_unit_ge1": 0,
+      "kor_num_unit_per_1k": 0.0,
+      "kor_num_colloq_unit_per_1k": 0.0,
+      "digit_kor_unit_per_1k": 0.0,
+      "digit_symbol_unit_per_1k": 0.41
+    },
+    "ai_all": {
+      "docs": 60,
+      "eojeols": 15444,
+      "kor_num_unit": 0,
+      "kor_num_colloq_unit": 0,
+      "digit_kor_unit": 0,
+      "digit_symbol_unit": 10,
+      "docs_kor_num_unit_ge1": 0,
+      "kor_num_unit_per_1k": 0.0,
+      "kor_num_colloq_unit_per_1k": 0.0,
+      "digit_kor_unit_per_1k": 0.0,
+      "digit_symbol_unit_per_1k": 0.65
+    },
+    "human_wikipedia": {
+      "docs": 37,
+      "eojeols": 79426,
+      "kor_num_unit": 0,
+      "kor_num_colloq_unit": 0,
+      "digit_kor_unit": 29,
+      "digit_symbol_unit": 85,
+      "docs_kor_num_unit_ge1": 0,
+      "kor_num_unit_per_1k": 0.0,
+      "kor_num_colloq_unit_per_1k": 0.0,
+      "digit_kor_unit_per_1k": 0.37,
+      "digit_symbol_unit_per_1k": 1.07
+    },
+    "human_wikinews": {
+      "docs": 38,
+      "eojeols": 8510,
+      "kor_num_unit": 0,
+      "kor_num_colloq_unit": 0,
+      "digit_kor_unit": 2,
+      "digit_symbol_unit": 7,
+      "docs_kor_num_unit_ge1": 0,
+      "kor_num_unit_per_1k": 0.0,
+      "kor_num_colloq_unit_per_1k": 0.0,
+      "digit_kor_unit_per_1k": 0.24,
+      "digit_symbol_unit_per_1k": 0.82
+    },
+    "human_wikibooks": {
+      "docs": 34,
+      "eojeols": 42517,
+      "kor_num_unit": 0,
+      "kor_num_colloq_unit": 0,
+      "digit_kor_unit": 7,
+      "digit_symbol_unit": 4,
+      "docs_kor_num_unit_ge1": 0,
+      "kor_num_unit_per_1k": 0.0,
+      "kor_num_colloq_unit_per_1k": 0.0,
+      "digit_kor_unit_per_1k": 0.16,
+      "digit_symbol_unit_per_1k": 0.09
+    },
+    "human_all": {
+      "docs": 109,
+      "eojeols": 130453,
+      "kor_num_unit": 0,
+      "kor_num_colloq_unit": 0,
+      "digit_kor_unit": 38,
+      "digit_symbol_unit": 96,
+      "docs_kor_num_unit_ge1": 0,
+      "kor_num_unit_per_1k": 0.0,
+      "kor_num_colloq_unit_per_1k": 0.0,
+      "digit_kor_unit_per_1k": 0.29,
+      "digit_symbol_unit_per_1k": 0.74
+    }
+  },
+  "hand_check": {
+    "ai_all_hits": [],
+    "human_all_hits": [],
+    "note": "양쪽 모두 0건이라 손 확인할 문맥이 없다"
+  },
+  "gate_constraint": "scripts/checks.py check_numbers 는 윤문본에 원문에 없던 아라비아 숫자(_NUM_TOKEN \\d+(?:[.,]\\d+)*)가 나오면 number_injected 로 FAIL 한다. 「열두 센티」→「12cm」 처방은 원문에 없던 12 를 만들어 이 게이트에 걸린다."
+}
