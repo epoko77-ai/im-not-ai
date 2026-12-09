@@ -23,6 +23,8 @@ jobs:
       - run: python3 scripts/build_quick_rules.py --check
       # diagnosis-rules.md(진단 전용 슬림 인덱스)도 동일한 drift 검사.
       - run: python3 scripts/build_diagnosis_rules.py --check
+      # 웹앱(Claude·ChatGPT Skills) 업로드용 ZIP 규칙 검사(SKILL.md 하나·200자 설명·참조 파일 실재).
+      - run: python3 scripts/build_webapp_skill.py --check
       # install.sh 플래그 동작(--dry-run 기반). pytest가 .sh 파일은 수집하지 않아
       # 지금까지 CI에서 한 번도 실행된 적이 없다.
       - run: bash tests/test_install_flags.sh

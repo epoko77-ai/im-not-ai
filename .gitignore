@@ -25,3 +25,6 @@ __pycache__/
 
 # Local Claude Code loader convenience (symlinks into agents/)
 .claude/
+
+# 웹앱 스킬 ZIP 빌드 산출물 (릴리스 자산으로만 배포)
+dist/
