@@ -12,7 +12,8 @@ imnotai-web 의 lib/sanitize.ts 와 같은 규칙을 구현한 쌍둥이 모듈�
     오작동한다.
   - 제로폭 문자·BOM·소프트하이픈: 복사 과정에서 섞여 들어와 글자수를 부풀린다.
   - 양방향 제어 문자(bidi override): 보이는 순서와 저장 순서를 다르게 만든다.
-  - 태그 문자(U+E0000~): 본문에 안 보이는 텍스트를 숨겨 넣는 용도로만 쓰인다.
+  - 태그 문자(U+E0000~): 본문에 안 보이는 텍스트를 숨겨 넣는 데 쓰인다.
+    단 잉글랜드·스코틀랜드·웨일스 국기 이모지(U+1F3F4 태그 시퀀스)는 남긴다.
   - NBSP·전각 공백 등 특수 공백 → 보통 공백. HWP·워드 붙여넣기에서 흔하다.
   - CRLF·유니코드 줄바꿈 → LF 통일, 줄 끝 공백 제거.
 
@@ -78,8 +79,21 @@ BIDI = re.compile(
     "[" + _cls(0x061C, (0x200E, 0x200F), (0x202A, 0x202E), (0x2066, 0x2069)) + "]"
 )
 
-# 태그 문자 — 숨은 텍스트 삽입 외 쓰임이 없다
+# 태그 문자 — 숨은 텍스트 삽입에 쓰인다. 예외는 아래 국기 이모지 시퀀스뿐이다.
 TAG_CHARS = re.compile("[" + _cls((0xE0000, 0xE007F)) + "]")
+
+# 잉글랜드·스코틀랜드·웨일스 국기는 검은 깃발(U+1F3F4) + 태그 문자 + CANCEL TAG(U+E007F)
+# 시퀀스다 (Unicode emoji-sequences.txt 의 RGI_Emoji_Tag_Sequence). 태그를 지우면 검은
+# 깃발만 남는다. 검은 깃발로 시작하고 CANCEL TAG 로 끝나며, 사이가 지역 코드 꼴(태그
+# 소문자·숫자 3~7자, 예: gbeng)인 시퀀스만 통째로 남기고 나머지 태그 문자는 전부 지운다.
+BLACK_FLAG = 0x1F3F4
+CANCEL_TAG = 0xE007F
+TAG_CHARS_OUTSIDE_FLAG = re.compile(
+    "(" + _cls(BLACK_FLAG)
+    + "[" + _cls((0xE0030, 0xE0039), (0xE0061, 0xE007A)) + "]{3,7}"
+    + _cls(CANCEL_TAG) + ")"
+    + "|[" + _cls((0xE0000, 0xE007F)) + "]"
+)
 
 # 특수 공백 → 보통 공백. 전각공백(U+3000)은 눈에 보이는 폭이라 여기서 제외 —
 # 필요하면 normalize_ideographic_space 옵션으로 따로 켠다.
@@ -146,6 +160,13 @@ def _strip_joiners_outside_emoji(text: str) -> tuple[str, int]:
     return "".join(kept), removed
 
 
+def _strip_tag_chars_outside_flags(text: str) -> tuple[str, int]:
+    if not TAG_CHARS.search(text):
+        return text, 0
+    out = TAG_CHARS_OUTSIDE_FLAG.sub(lambda m: m.group(1) or "", text)
+    return out, len(text) - len(out)
+
+
 def _summary(counts: dict, changed: bool) -> str:
     if not changed:
         return ""
@@ -202,8 +223,7 @@ def sanitize(
         counts["bidi"] = len(BIDI.findall(text))
         text = BIDI.sub("", text)
 
-        counts["tag_chars"] = len(TAG_CHARS.findall(text))
-        text = TAG_CHARS.sub("", text)
+        text, counts["tag_chars"] = _strip_tag_chars_outside_flags(text)
 
         text, removed = _strip_joiners_outside_emoji(text)
         counts["invisible"] += removed
