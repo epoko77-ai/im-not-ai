@@ -686,3 +686,18 @@ class DeclarativeHeadingCountTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShortTextChangeRateThresholdTests(unittest.TestCase):
+    """짧은 글 변경률 예외(2026-12-09): 세 문장짜리 글은 표현 몇 개만 고쳐도 30/50%를 넘는다."""
+
+    def test_long_text_keeps_defaults(self) -> None:
+        self.assertEqual(metrics_v2.change_rate_thresholds("가" * 500), (metrics_v2.CHANGE_RATE_WARN, metrics_v2.CHANGE_RATE_ABORT))
+
+    def test_short_text_raises_thresholds(self) -> None:
+        self.assertEqual(metrics_v2.change_rate_thresholds("공식 문서가 좋은 다음 걸음입니다."), (metrics_v2.SHORT_WARN, metrics_v2.SHORT_ABORT))
+
+    def test_mid_length_interpolates(self) -> None:
+        w, a = metrics_v2.change_rate_thresholds("가" * 275)
+        self.assertTrue(metrics_v2.CHANGE_RATE_WARN < w < metrics_v2.SHORT_WARN)
+        self.assertTrue(metrics_v2.CHANGE_RATE_ABORT < a < metrics_v2.SHORT_ABORT)
