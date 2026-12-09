@@ -70,7 +70,7 @@ im-not-ai/
 ├── agents/                        # 서브에이전트 4종 (플러그인 컨벤션 — 루트 agents/*.md 가 전부 세션에 로드됨)
 │   ├── humanize-monolith.md       # 전 경로 공용 윤문 콜
 │   ├── humanize-diagnostician.md  # standard·heavy P1 진단 (지배 패턴 3~6개)
-│   ├── humanize-finalizer.md      # heavy P3 마무리 (의미 15항 + 자연성)
+│   ├── humanize-finalizer.md      # heavy P3 마무리 (의미 16항 + 자연성)
 │   └── korean-ai-tell-taxonomist.md  # 유지보수 (SSOT 갱신)
 ├── dev/agents/                    # 개발용 지원 5종 (scholar·distiller·gap-analyzer·metric-engineer·integrator) — 로더 범위 밖, --all-agents 전용
 ├── skills/                # 스킬 4종 (humanize-korean 오케스트레이터 + humanize·humanize-scan(정찰)·humanize-redo 진입)
@@ -119,7 +119,7 @@ im-not-ai/
                      ↓ [shim --diagnosis] (청킹 필요 시에만 --chunk)
                    [humanize-monolith — shim이 청크 2+개 만든 경우에만 청크 병렬]
                      ↓ [verify_gates.py] (P2.5)
-                   [humanize-finalizer — 의미 15항 + 자연성, 국소 보정]
+                   [humanize-finalizer — 의미 16항 + 자연성, 국소 보정]
                    final.md(보정) + 09_finalize.json
     ↓ [scripts/restore_modality.py → scripts/strip_injected_commas.py — 서법·C-11 쉼표 국소 복원, 게이트 직전] — 모든 경로 공통
     ↓ [scripts/verify_gates.py — 구조 수렴 게이트 (exit code)] — 모든 경로 공통
@@ -136,7 +136,7 @@ im-not-ai/
 
 1. **humanize-monolith** — 전 경로 공용 윤문 콜. 한 콜에서 탐지·윤문·자체검증. 도구 호출 기본 3회(백업할 `final.md`가 있으면 그만큼 늘린다).
 2. **humanize-diagnostician** — standard·heavy P1 진단. 글 전체의 지배 패턴 3~6개를 본진 ID로 진단 → `02_diagnosis.md`.
-3. **humanize-finalizer** — heavy P3 마무리. 원문 직접 대조로 의미 15항 + 자연성(잔존·과윤문 양방향) 판정, 문제 구간만 국소 보정 → `09_finalize.json`. 도구 호출 최대 6회.
+3. **humanize-finalizer** — heavy P3 마무리. 원문 직접 대조로 의미 16항 + 자연성(잔존·과윤문 양방향) 판정, 문제 구간만 국소 보정 → `09_finalize.json`. 도구 호출 최대 6회.
 
 **유지보수 1종** (별도 명령으로만):
 

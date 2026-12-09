@@ -168,10 +168,11 @@ Phase 2.5(공통)와 동일 — `verify_gates.py --genre {genre}`. Bash 1회 —
 ### Phase P3: finalize (heavy는 항상)
 `humanize-finalizer`를 `Agent` 도구로 1회 호출.
 - 입력: `original_path=01_input.txt`, `rewritten_path=final.md`, `diagnosis_path=02_diagnosis.md`
-- 원문↔윤문본 **직접 대조**로 의미 보존 15항(각주·제목·없던 주장 주입 포함) + 자연성(잔존 + 과윤문 양방향)을 판정하고 **문제 구간만 국소 보정**(전체 재작성 금지).
+- 원문↔윤문본 **직접 대조**로 의미 보존 16항(각주·제목·없던 주장 주입·서법 포함) + 자연성(잔존 + 과윤문 양방향)을 판정하고 **문제 구간만 국소 보정**(전체 재작성 금지).
 - 출력: 보정된 `final.md`(원본은 `final_pre_finalize.md` 백업) + `09_finalize.json`.
 - 청크 재조립본에는 summary 블록이 없으므로 finalizer가 게이트 수치와 진단으로 `<!-- HUMANIZE-SUMMARY -->` 블록을 정확히 하나 만든다.
-- `verdict=hold_and_report`면 사람 검토 안내. 그 외 finalize 후 `verify_gates.py`를 한 번 더 돌려 최종 변경률 확정.
+- `verdict=hold_and_report`면 사람 검토 안내. 그 외 finalize 후 **Phase 2.4 서법 복원 → `verify_gates.py`** 순서로 한 번 더 돌려 최종본을 확정한다.
+- **finalize와 서법 복원이 부딪칠 때(#217)**: 서법 복원이 이긴다(철칙 #10). finalize가 내용은 되살렸지만 당위·추측 표지를 빠뜨린 문장은 복원기가 원문으로 되돌리고, 그 결과로 게이트를 판정한다. finalize를 다시 돌리지 않는다 — 순환을 끊는 지점은 복원기다. 같은 문장이 P5 `uncertain_pairs`(판정 보류)에 있었다면 처음부터 서법이 빠진 윤문이었다는 뜻이다.
 
 **콜 수: 3 (진단 1 + 윤문 1 + finalize 1). 청크 병렬 시 2 + N + 국소 패치.**
 
@@ -187,7 +188,7 @@ finalize는 추가 LLM 콜이다. 다음 조건에서만 실행한다:
 | 사용자가 검증·증적을 명시 요청 | 실행 |
 | light·standard의 그 외 모든 경우 | **생략** — `verify_gates.py` 결정적 게이트가 과윤문을 확인 |
 
-**진단 파일이 없을 때(Light 승급).** Light 경로는 `02_diagnosis.md`를 만들지 않는다. Light에서 승급 조건에 걸리면 **`diagnosis_path` 없이** `humanize-finalizer`를 호출한다 — 진단을 만들려고 콜을 추가하지 않는다. finalize의 본체(의미 보존 15항 + 자연성)는 원문↔윤문본 직접 대조로 성립하므로 진단 없이도 온전히 동작하며, 이 경우 Read가 한 번 줄어든다. (Light가 승급하는 상황은 애초에 "예상보다 많이 고쳤다"이므로, 겨냥 대상을 새로 진단하는 것보다 고친 결과를 검증하는 것이 맞다.)
+**진단 파일이 없을 때(Light 승급).** Light 경로는 `02_diagnosis.md`를 만들지 않는다. Light에서 승급 조건에 걸리면 **`diagnosis_path` 없이** `humanize-finalizer`를 호출한다 — 진단을 만들려고 콜을 추가하지 않는다. finalize의 본체(의미 보존 16항 + 자연성)는 원문↔윤문본 직접 대조로 성립하므로 진단 없이도 온전히 동작하며, 이 경우 Read가 한 번 줄어든다. (Light가 승급하는 상황은 애초에 "예상보다 많이 고쳤다"이므로, 겨냥 대상을 새로 진단하는 것보다 고친 결과를 검증하는 것이 맞다.)
 
 ## Phase 2.4: 서법 국소 복원 (전 경로 공통, 게이트 **직전**)
 

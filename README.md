@@ -122,7 +122,7 @@ gemini extensions install https://github.com/epoko77-ai/im-not-ai.git
 |---------|---|------|
 | `humanize-monolith` | 전 경로 공용 | 단일 호출 윤문 (탐지·윤문·자체검증 일괄, 도구 호출 기본 3회) |
 | `humanize-diagnostician` | standard·heavy | 글 전체의 지배 패턴 3~6개 진단, taxonomy ID + 처방 |
-| `humanize-finalizer` | heavy | 원문 직접 대조로 의미 보존 15항 + 자연성 판정, 국소 보정 |
+| `humanize-finalizer` | heavy | 원문 직접 대조로 의미 보존 16항(서법 포함) + 자연성 판정, 국소 보정 |
 | `korean-ai-tell-taxonomist` | 별도 명령 | 분류 체계(SSOT) 관리, 신규 패턴 심사 승격 |
 
 릴리스 회차 전용 개발 도구 5개(`translationese-research-distiller` · `korean-translation-scholar` · `taxonomy-gap-analyzer` · `post-editese-metric-engineer` · `quick-rules-integrator` — v2.0 학술 흡수 작업용, 윤문 실행과 무관)는 `dev/agents/`에 있습니다. 플러그인 로더는 루트 `agents/*.md`만 세션에 올리므로 설치 사용자 세션에는 실리지 않고, 기여자는 `./install.sh --all-agents`로 함께 연결합니다.
@@ -326,7 +326,7 @@ opencode 로 윤문하는 커뮤니티 제작 포트입니다.
 | `02_chunk_*_rewritten.txt` | 청크별 윤문 결과. body 청크가 2개 이상이면 가능한 범위에서 병렬 실행 |
 | `03_reassembled.md` · `03_reassembly_report.json` | passthrough 복원·문자 수 대사를 거친 재조립본과 검증 리포트 |
 | `final_pre_finalize.md` | finalize 보정 전 윤문본 백업 |
-| `09_finalize.json` | 의미 보존 15항 + 자연성 판정 결과 |
+| `09_finalize.json` | 의미 보존 16항 + 자연성 판정 결과 |
 
 Heavy는 body 청크가 하나여도 재조립 단계를 생략하지 않습니다. 이를 통해 passthrough 블록과 문자 수 대사를 동일한 방식으로 검증합니다.
 
