@@ -1,0 +1,33 @@
+name: release skill zip
+
+# 릴리스를 발행하면 웹앱(Claude·ChatGPT Skills)용 ZIP을 빌드해 자산으로 붙인다.
+# README의 고정 링크 releases/latest/download/humanize-korean-skill.zip 이
+# 항상 최신 릴리스의 ZIP을 가리키게 하려는 것이다.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "ZIP을 붙일 릴리스 태그 (예: v2.5.4)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/build_webapp_skill.py --out dist/humanize-korean-skill.zip
+      - run: gh release upload "$TAG" dist/humanize-korean-skill.zip --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

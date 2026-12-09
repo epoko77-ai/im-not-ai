@@ -197,7 +197,7 @@
 
 **반영**:
 - [PR #25](https://github.com/epoko77-ai/im-not-ai/pull/25) — 본체가 이미 `codex/skills/humanize-korean/`(Fast Path, references 는 SSOT 심링크)와 `install.sh --codex-only` 로 Codex 를 공식 지원하고 있어 역할이 겹쳤고, references 통복사로 SSOT 가 이원화되며 스킬명도 현행 `humanize-korean` 과 어긋나 닫았습니다.
-- **남은 여백**: 제안하신 **zip 배포 채널**(웹 UI 에 업로드하는 경로)은 지금도 공백입니다. [@gaebalai](https://github.com/gaebalai) 님의 [#27](https://github.com/epoko77-ai/im-not-ai/pull/27) 과 같은 지점을 가리키고 있어, 다시 만든다면 두 PR 을 함께 참고할 자리입니다.
+- **반영 (v2.5.4)**: 제안하신 **zip 배포 채널**(웹 UI 에 업로드하는 경로)을 v2.5.4에서 릴리스 자산 `humanize-korean-skill.zip`으로 열었습니다. [@gaebalai](https://github.com/gaebalai) 님의 [#27](https://github.com/epoko77-ai/im-not-ai/pull/27) 과 같은 지점을 가리키고 있어, 다시 만든다면 두 PR 을 함께 참고할 자리입니다.
 
 ### [@gaebalai](https://github.com/gaebalai) — v2.0 회차 추가 기여
 
@@ -205,7 +205,7 @@ v1.2 회차 기여는 위 「v1.2 외부 기여자」 항목에 있습니다. �
 
 - [PR #27](https://github.com/epoko77-ai/im-not-ai/pull/27) — Claude.ai 커스텀 스킬용 자족형 패키지(5인 파이프라인을 4단계 순차로 평탄화) + `build-claude-ai-zip.sh` + 업로드용 zip 동봉.
 - 구조 재편 부분(루트 `agents/`·플러그인 매니페스트)은 본체가 [#26](https://github.com/epoko77-ai/im-not-ai/pull/26) 계열로 재구현해 흡수했고, v1 4단계 평탄화는 현재의 fast 1콜 / 정밀 3콜 아키텍처와 맞지 않아 닫았습니다.
-- **다만 Claude.ai(웹) zip 배포 채널이 비어 있다는 지적은 유효합니다.** 아직 열지 못한 후속 과제로 남아 있습니다.
+- **Claude.ai(웹) zip 배포 채널이 비어 있다는 지적은 v2.5.4에서 반영했습니다.** 웹앱 전용 단일 호출 SKILL.md와 검사 스크립트를 묶어 릴리스마다 자동으로 붙입니다.
 
 ### [@abcdahyun](https://github.com/abcdahyun)
 

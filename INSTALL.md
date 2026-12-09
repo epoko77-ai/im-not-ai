@@ -1,6 +1,6 @@
 # 설치 가이드 (Install)
 
-Humanize KR은 **Claude Code**, **GitHub Copilot CLI**, **OpenAI Codex CLI**, **Gemini CLI(Antigravity)** 에서 전역으로 쓸 수 있습니다.
+Humanize KR은 **Claude Code**, **GitHub Copilot CLI**, **OpenAI Codex CLI**, **Gemini CLI(Antigravity)** 에서 전역으로 쓸 수 있고, **Claude·ChatGPT 웹앱**에는 ZIP으로 올려 쓸 수 있습니다.
 
 | 도구 | 경로 | 설치 방법 |
 |---|---|---|
@@ -8,8 +8,25 @@ Humanize KR은 **Claude Code**, **GitHub Copilot CLI**, **OpenAI Codex CLI**, **
 | GitHub Copilot CLI | 단일 호출 경로만 | 플러그인 마켓플레이스(권장) / 저장소 직접 설치(호환성 전용) |
 | Codex CLI | light·standard·heavy 전체 경로 | 클론 + `install.sh` |
 | Gemini CLI | 단일 콜 경로만 | ① `gemini extensions install`(권장) / ② 클론 + `install.sh` |
+| Claude·ChatGPT 웹앱 | 단일 호출 경로만 | 릴리스 ZIP을 Skills 메뉴에 업로드 ([아래](#claudechatgpt-웹앱-zip-업로드)) |
 
 > Codex는 협업 에이전트가 있으면 진단·윤문·finalize를 독립 컨텍스트로 실행하고, 없는 실행 환경에서는 같은 역할 계약을 주 에이전트가 순차 실행합니다. GitHub Copilot CLI와 Gemini는 단일 호출 경로입니다.
+
+---
+
+## Claude·ChatGPT 웹앱 (ZIP 업로드)
+
+터미널 없이 쓰는 방법입니다.
+
+1. [**humanize-korean-skill.zip**](https://github.com/epoko77-ai/im-not-ai/releases/latest/download/humanize-korean-skill.zip)을 내려받습니다. 압축은 풀지 않습니다.
+2. 올립니다.
+   - **Claude**: 설정에서 코드 실행(Code execution and file creation)을 켭니다. Skills 메뉴(「사용자 지정 → Skills → + → 스킬 업로드」 또는 「설정 → 기능 → Skills」)에서 ZIP을 올립니다. Pro·Max·Team·Enterprise 요금제.
+   - **ChatGPT**: Skills 메뉴에서 「Create → Upload from your computer」. Skills 메뉴가 보이는 계정·워크스페이스에서만 됩니다.
+3. 대화창에 글을 붙이고 "이 글 AI 티 없애줘"라고 합니다.
+
+- 웹앱판은 단일 호출 경로입니다. 코드 실행이 켜져 있으면 점수 측정·서법 복원·어휘 복원·변경률 게이트 스크립트가 돌고, 꺼져 있으면 규칙만으로 고칩니다. 진단 → 겨냥 윤문 → 마무리 검증 3단계는 Claude Code·Codex에서만 됩니다.
+- ZIP 구성: `webapp/skills/humanize-korean/SKILL.md`(웹앱판) + 룰북·사전 + `install.sh`의 런타임 스크립트. 직접 만들려면 `python3 scripts/build_webapp_skill.py`(→ `dist/humanize-korean-skill.zip`).
+- 업데이트는 새 ZIP을 받아 같은 방법으로 다시 올립니다.
 
 ---
 
@@ -162,6 +179,7 @@ cd im-not-ai
 - GitHub Copilot CLI: `copilot plugin` 명령 지원 버전(1.0.79-5에서 검증).
 - Codex CLI: 0.121.0 이상(`~/.codex/skills` Skills 지원).
 - Gemini CLI: 0.14.0 이상(`gemini extensions` 명령 사용 가능).
+- Claude 웹앱: Skills 메뉴와 코드 실행이 켜진 요금제(Pro·Max·Team·Enterprise). ChatGPT 웹앱: Skills 메뉴가 보이는 계정.
 - macOS·Linux의 `bash`. (Windows는 WSL 권장 — 심링크 때문에.)
 
 ---

@@ -1,4 +1,4 @@
-# Humanize KR — AI 한글 티 제거 하네스 (v2.5.3)
+# Humanize KR — AI 한글 티 제거 하네스 (v2.5.4)
 
 ## 프로젝트 개요
 
@@ -62,6 +62,7 @@ im-not-ai/
 │   ├── lexical_layer.py           # v2.4 어휘 레이어 — hints([어휘 점검] 블록, shim이 자동 호출) · restore(주입 낱말 문장 복원)
 │   ├── verify_change_rate.py      # 하위 호환 문자 변경률 게이트
 │   ├── build_quick_rules.py       # taxonomy quick 메타 → quick-rules.md 빌드 (ID 드리프트 차단)
+│   ├── build_webapp_skill.py      # v2.5.4 웹앱(Claude·ChatGPT Skills) 업로드 ZIP 빌드 — 릴리스 워크플로가 자산으로 첨부
 │   ├── build_social_preview_v2.py
 │   └── make_thumbnail.py
 ├── tests/                         # pytest — metrics 단위 + 청킹 + 빌드 sync + golden 픽스처
@@ -87,6 +88,7 @@ im-not-ai/
 │           ├── scholarship.md          # v2.0 학술 인용 외부 SSOT
 │           ├── roles/                  # Codex 런타임 역할 계약 3종
 │           └── web-service-spec.md     # 웹 확장 스펙 (옵션)
+├── webapp/skills/humanize-korean/SKILL.md  # 웹앱판 단일 호출 SKILL.md (ZIP 전용 — 플러그인 로더 범위 밖)
 ├── codex/skills/humanize-korean/  # Codex 전체 경로 오케스트레이터
 │   ├── SKILL.md                   # light·standard·heavy + 협업 에이전트/순차 폴백
 │   ├── agents/openai.yaml         # Codex UI 메타데이터

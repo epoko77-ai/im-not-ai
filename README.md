@@ -2,11 +2,11 @@
   <img src="assets/hero-before-after.png" alt="im-not-ai — AI가 쓴 문장과 고친 문장 다섯 쌍 (어휘 3 · 문장 구조 2)" width="820">
 </p>
 
-# Humanize KR — 한글 AI 티 제거기 v2.5.3
+# Humanize KR — 한글 AI 티 제거기 v2.5.4
 
 > **English**: [`README.en.md`](README.en.md)
 
-AI(ChatGPT · Claude · Gemini 등)가 쓴 한글 글을 **사실 · 주장 · 수치는 바꾸지 않고** 문체 · 리듬 · 표현만 자연스러운 한국어로 되돌리는 CLI 스킬입니다.
+AI(ChatGPT · Claude · Gemini 등)가 쓴 한글 글을 **사실 · 주장 · 수치는 바꾸지 않고** 문체 · 리듬 · 표현만 자연스러운 한국어로 되돌리는 에이전트 스킬입니다. Claude Code·Codex 같은 CLI에서 온전히 돌고, Claude·ChatGPT 웹앱에도 ZIP으로 올려 쓸 수 있습니다([설치 없이 쓰기](#설치-install)).
 
 번역투, 과도한 영어 인용, 기계적 병렬 ("첫째 · 둘째 · 셋째"), "결론적으로 / 시사하는 바가 크다" 같은 AI 특유 관용구, 피동태 남용, 문두 접속사 남발, 이모지·불릿 남용 등 **10대 카테고리 × 86 서브 패턴**(+검증 대기 hold 1건 포함)을 심각도(S1/S2/S3)로 분류해 스팬 단위로 탐지한 뒤 윤문합니다. 
 
@@ -23,7 +23,18 @@ AI(ChatGPT · Claude · Gemini 등)가 쓴 한글 글을 **사실 · 주장 · �
 
 ## 설치 (Install)
 
-> **Claude Code**, **GitHub Copilot CLI**, **OpenAI Codex CLI**, **Gemini CLI**를 지원합니다. 전체 가이드: [`INSTALL.md`](INSTALL.md)
+> **Claude·ChatGPT 웹앱**, **Claude Code**, **GitHub Copilot CLI**, **OpenAI Codex CLI**, **Gemini CLI**를 지원합니다. 전체 가이드: [`INSTALL.md`](INSTALL.md)
+
+**설치 없이 쓰기 — 터미널이 낯선 분께 권장**
+
+1. **웹사이트**: [imnotai.kr](https://imnotai.kr)에 글을 붙여넣으면 됩니다. 로그인도 설치도 필요 없습니다(같은 규칙을 쓰는 별도 웹 서비스입니다).
+2. **Claude·ChatGPT 웹앱에 스킬로 올리기**
+   - [**humanize-korean-skill.zip 내려받기**](https://github.com/epoko77-ai/im-not-ai/releases/latest/download/humanize-korean-skill.zip) — 압축을 풀지 말고 그대로 올립니다.
+   - **Claude**: 설정에서 코드 실행(Code execution and file creation)을 켠 뒤 Skills 메뉴에서 ZIP을 올립니다. 화면 버전에 따라 「사용자 지정(Customize) → Skills → + → 스킬 업로드」 또는 「설정 → 기능(Capabilities) → Skills」에 있습니다. Pro·Max·Team·Enterprise 요금제에서 쓸 수 있습니다.
+   - **ChatGPT**: Skills 메뉴에서 「Create → Upload from your computer」로 올립니다. Skills 메뉴가 보이는 계정·워크스페이스에서만 됩니다.
+   - 올린 뒤 대화창에 글을 붙이고 "이 글 AI 티 없애줘"라고 하면 됩니다.
+
+> **웹앱판은 한 번에 고치는 단일 호출 경로입니다.** 지침과 윤문 규칙은 그대로 쓰지만, Claude Code의 진단 → 겨냥 윤문 → 마무리 검증 3단계는 없습니다. 코드 실행이 켜져 있으면 점수 측정·서법 복원·어휘 복원·변경률 게이트 스크립트까지 돌고, 꺼져 있으면 규칙만으로 고칩니다. 로컬 파일 제어·다중 에이전트·CLI 스크립트까지 쓰는 온전한 자동화는 아래 Claude Code·Codex CLI 설치를 권합니다.
 
 **GitHub Copilot CLI — 플러그인 마켓플레이스 (클론 불필요, 권장)**
 
@@ -177,7 +188,7 @@ claude --version
 codex --version
 ```
 
-> 웹 버전 Claude.ai나 일반 ChatGPT가 아니라, 파일·셸·에이전트 기능을 제공하는 CLI에서 실행합니다. 아래 1~6단계는 Claude Code와 Codex 기준입니다. GitHub Copilot CLI는 방법 D, Gemini CLI는 [설치](#설치-install) 섹션을 참고하세요.
+> 아래 1~6단계는 파일·셸·에이전트 기능을 쓰는 CLI(Claude Code·Codex) 기준입니다. Claude·ChatGPT 웹앱에서는 [설치 없이 쓰기](#설치-install)의 ZIP을 올려 단일 호출 경로로 씁니다. GitHub Copilot CLI는 방법 D, Gemini CLI는 [설치](#설치-install) 섹션을 참고하세요.
 
 ### 1. 리포 받기
 
@@ -380,6 +391,17 @@ Claude Code 세션 안에서 새 글을 붙여넣고 똑같이 부탁하면 됩�
 ## 웹 서비스 확장 (옵션)
 
 웹 버전은 별도 코드베이스로 운영 중입니다. 본 리포의 설계 문서 [`web-service-spec.md`](skills/humanize-korean/references/web-service-spec.md)는 산출물로 보존합니다 (설계 담당이던 `humanize-web-architect` 에이전트는 v2.1에서 은퇴).
+
+## v2.5.4 — Claude·ChatGPT 웹앱용 스킬 ZIP (2026-12)
+
+- **터미널 없이 웹앱에서 쓸 수 있게 했습니다.** 릴리스마다 `humanize-korean-skill.zip`을 붙입니다. Claude·ChatGPT의 Skills 메뉴에 압축을 풀지 않고 그대로 올리면 됩니다. 늘 최신 릴리스를 가리키는 고정 링크: `releases/latest/download/humanize-korean-skill.zip` ([설치 없이 쓰기](#설치-install)).
+- **무엇이 들어 있나.** 웹앱 전용 SKILL.md, 룰북·어휘 사전·패턴 정의, 검사 스크립트 10개입니다. 웹앱은 하위 에이전트를 부를 수 없어서 Copilot판처럼 한 번에 탐지·윤문·자체검증을 합니다. 코드 실행이 켜져 있으면 점수 측정 → 서법 복원 → 어휘 복원 → 변경률 게이트를 CLI와 같은 스크립트로 돌립니다.
+- **웹앱에서 빠지는 것.** 진단 → 겨냥 윤문 → 마무리 검증 3단계(정밀 경로)는 Claude Code·Codex에서만 됩니다. 코드 실행이 꺼진 환경에서는 스크립트 검사 없이 규칙만으로 고치고, 변경률은 추정치로 알립니다.
+- **업로드 규칙을 CI가 검사합니다.** 최상위 스킬 폴더 하나, SKILL.md 하나, 설명 200자 이내(Claude 웹앱 한도), 파일 권한 644(ChatGPT에서 600 권한 ZIP이 안 잡혔다는 제보 반영)를 `scripts/build_webapp_skill.py --check`가 확인합니다. ZIP을 저장소 밖에 풀어도 스크립트 사슬이 도는지는 `tests/test_webapp_skill_zip.py`가 확인합니다. 같은 소스면 바이트까지 같은 ZIP이 나옵니다.
+- **릴리스 자동 첨부.** 릴리스를 발행하면 `.github/workflows/release-skill-zip.yml`이 ZIP을 빌드해 자산으로 붙입니다. 스크립트 목록은 `install.sh`의 `RUNTIME_SCRIPTS`를 그대로 읽어 복사 설치와 같은 묶음을 씁니다.
+- README의 "웹 버전 Claude.ai나 일반 ChatGPT가 아니라 CLI에서 실행합니다" 안내를 고쳤습니다.
+- 웹 업로드 경로는 @Jason213123 님(#25)과 @gaebalai 님(#27)이 먼저 제안했던 것입니다. 당시 구조와 맞지 않아 닫았던 것을 지금 구조에 맞춰 다시 만들었습니다. 고맙습니다.
+- 스킬 본체(CLI 경로)의 동작은 바뀌지 않았습니다.
 
 ## v2.5.3 — 짧은 글 변경률 예외 (2026-12)
 

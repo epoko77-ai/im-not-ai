@@ -4,7 +4,7 @@
 
 LLMs write Korean that *reads* like translated English. Native speakers spot it instantly, and no amount of prompting ("write naturally in Korean") fixes it — the tells are structural, not stylistic.
 
-**im-not-ai** rewrites AI-written Korean into natural Korean **without changing a single fact** — style, rhythm and phrasing only. MIT licensed, runs as a CLI skill inside Claude Code, GitHub Copilot CLI, OpenAI Codex CLI and Gemini CLI.
+**im-not-ai** rewrites AI-written Korean into natural Korean **without changing a single fact** — style, rhythm and phrasing only. MIT licensed, runs as an agent skill inside Claude Code, GitHub Copilot CLI, OpenAI Codex CLI and Gemini CLI — and, as an uploadable ZIP, in the Claude and ChatGPT web apps.
 
 ```
 "AI 기술을 통해 효율을 높일 수 있다"      →  "AI로 효율을 높일 수 있다"
@@ -87,6 +87,8 @@ input
 Measured: running a 10,000-character piece as 7 chunked calls cost 610K tokens; the same piece in a single call cost 134K at equal quality — reloading the rulebook per chunk eats the savings. Hence single-call-first.
 
 ## Install
+
+**No install — Claude / ChatGPT web apps**: download [**humanize-korean-skill.zip**](https://github.com/epoko77-ai/im-not-ai/releases/latest/download/humanize-korean-skill.zip) and upload it as-is (do not unzip) from the Skills menu — Claude: turn on *Code execution and file creation*, then *Customize → Skills → + → Upload a skill* (older UI: *Settings → Capabilities → Skills*; Pro/Max/Team/Enterprise); ChatGPT: *Skills → Create → Upload from your computer*. The web-app build is the single-call path: the rules and lexicon work as-is, and with code execution on it also runs the scoring, modality-restore, lexical-restore and change-rate gate scripts; the multi-call diagnose/finalize paths need Claude Code or Codex. Or just paste text at [imnotai.kr](https://imnotai.kr) (separate free web service, no login).
 
 **Claude Code** (plugin marketplace, no clone):
 

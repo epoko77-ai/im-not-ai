@@ -50,6 +50,7 @@ sed -n '1,40p' README.md
 - [ ] **Codex 패키지**: `codex/skills/humanize-korean` 구조 검증, 실행 래퍼 스모크, `agents/openai.yaml` 정합 확인
 - [ ] **Codex copy 설치**: 임시 `CODEX_HOME`에 `./install.sh --codex-only --copy` 후 저장소 밖 cwd에서 shim·gate 실행
 - [ ] **Codex 전체 경로**: light·standard·heavy 및 후속 재실행 산출물 계약을 E2E로 확인
+- [ ] **웹앱 ZIP**: `python3 scripts/build_webapp_skill.py --check` 통과(CI도 실행). 릴리스 발행 뒤 `gh release view vX.Y.Z --json assets`로 `humanize-korean-skill.zip`이 붙었는지 확인 — `.github/workflows/release-skill-zip.yml`이 붙인다. 안 붙었으면 Actions에서 `release skill zip`을 태그 입력으로 수동 실행
 - [ ] **Copilot 패키지**: 루트 `plugin.json`이 `copilot/skills/humanize-korean` 단일 호출 스킬만 노출하고 Codex 3경로 스킬과 분리됐는지 확인
 - [ ] **문서 정합**: 도구 호출 캡·산출물 목록(light=`final.md`(끝에 HUMANIZE-SUMMARY 블록), standard=+`02_diagnosis.md`, heavy=+`09_finalize.json`·`final_pre_finalize.md`)이 SKILL.md·README·CLAUDE.md·에이전트 정의에서 일치하는지
 - [ ] **발행 노트**: README에 `## vX.Y` 절 작성, 검증 결과는 실측 수치만 (추정 금지)
