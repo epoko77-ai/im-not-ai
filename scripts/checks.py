@@ -204,13 +204,27 @@ def _strip_decoration(line: str) -> str:
     return _norm_ws(_HEADING_DECORATION.sub("", line))
 
 
+# 제목 끝의 장르 상투구(#216 재현 1). 지시 대상·사실·수치를 바꾸지 않는 꼬리만 —
+# '분석·연구·전망'처럼 내용을 말하는 낱말은 넣지 않는다(빠지면 여전히 heading_lost).
+_HEADING_CLICHE = re.compile(
+    r"\s*(?:에\s?(?:대한|관한)\s?(?:고찰|소고|단상|탐구|소론)|에\s?대하여|[:：]\s?(?:고찰|소고))\s*([?？]?)$"
+)
+
+
+def _strip_cliche(line: str) -> str:
+    return _norm_ws(_HEADING_CLICHE.sub(r"\1", line))
+
+
 def check_headings(original: str, output: str) -> list[Failure]:
     fails: list[Failure] = []
     out_lines = {_strip_decoration(l) for l in output.splitlines() if l.strip()}
+    out_bare = {_strip_cliche(l) for l in out_lines}
     out_joined = _norm_ws(output)
     for line, core in extract_headings(original):
         if _strip_decoration(line) in out_lines:
             continue
+        if _strip_cliche(_strip_decoration(line)) in out_bare:
+            continue  # 제목 줄·수준·내용은 그대로, 장르 상투구 꼬리만 덜어 냄
         if core in out_joined:
             fails.append(Failure(
                 "heading_absorbed",

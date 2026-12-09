@@ -242,6 +242,20 @@ class StructureCheckTests(unittest.TestCase):
         out = "# 숏폼 콘텐츠, 왜 지금 주목해야 하는가?\n\n본문을 다듬었다."
         self.assertEqual(checks.check_headings(orig, out), [])
 
+    def test_heading_cliche_tail_removed_passes(self) -> None:
+        # #216 재현 1: 제목 끝 장르 상투구('~에 대한 고찰')만 덜어 낸 윤문은 통과.
+        orig = "# 영상 편집 워크플로우 최적화에 대한 고찰\n\n본문이다."
+        out = "# 영상 편집 워크플로우 최적화\n\n본문을 다듬었다."
+        self.assertEqual(checks.check_headings(orig, out), [])
+
+    def test_heading_cliche_rule_keeps_level_and_content(self) -> None:
+        # 수준이 바뀌거나 내용 낱말이 빠지면 여전히 FAIL — 상투구 꼬리만 면제한다.
+        orig = "## 영상 편집 워크플로우 최적화에 대한 고찰\n\n본문이다."
+        self.assertIn("heading_lost", {x.code for x in checks.check_headings(orig, "### 영상 편집 워크플로우 최적화\n\n본문이다.")})
+        self.assertIn("heading_lost", {x.code for x in checks.check_headings(orig, "## 영상 편집 최적화\n\n본문이다.")})
+        orig2 = "## 2024년 매출 분석\n\n본문이다."
+        self.assertIn("heading_lost", {x.code for x in checks.check_headings(orig2, "## 2024년 매출\n\n본문이다.")})
+
     def test_heading_decoration_does_not_hide_lost_words(self) -> None:
         # 장식만 빼고 비교한다 — 제목에서 수치·낱말이 빠지면 여전히 FAIL 이다.
         orig = "## ✅ 2024년 매출 분석\n\n본문이다."
