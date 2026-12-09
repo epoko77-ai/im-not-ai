@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme-hero.png" alt="im-not-ai — AI가 쓴 한국어를 사람 글처럼" width="820">
+  <img src="assets/hero-before-after.png" alt="im-not-ai — AI가 쓴 문장과 고친 문장 다섯 쌍 (어휘 3 · 문장 구조 2)" width="820">
 </p>
 
 # Humanize KR — 한글 AI 티 제거기 v2.5.3
