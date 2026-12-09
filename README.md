@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/social-preview.png" alt="im-not-ai — AI가 쓴 한국어를 사람 글처럼" width="820">
+  <img src="assets/readme-hero.png" alt="im-not-ai — AI가 쓴 한국어를 사람 글처럼" width="820">
 </p>
 
 # Humanize KR — 한글 AI 티 제거기 v2.5.3
