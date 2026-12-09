@@ -734,6 +734,22 @@ def declarative_heading_count(text: str) -> int:
 CHANGE_RATE_WARN = 0.30   # 30% 초과 — 경고, 과윤문 점검
 CHANGE_RATE_ABORT = 0.50  # 50% 초과 — 강제 중단
 
+# 짧은 글 변경률 예외(2026-12-09). 변경률은 분모가 글 길이라 짧은 글은 표현 몇 개만 고쳐도 임계를 넘는다
+# (웹앱 라이브 실측: 세 문장 59자에서 어휘 3개 교정 = 46%). 의미 보존은 golden·수치·서법 축이 그대로 지킨다.
+# 공백 뺀 글자 수 SHORT_FULL 이하 → (SHORT_WARN, SHORT_ABORT), SHORT_END까지 기본값으로 선형 복귀.
+SHORT_FULL, SHORT_END = 150, 400
+SHORT_WARN, SHORT_ABORT = 0.55, 0.75
+
+
+def change_rate_thresholds(before: str) -> tuple[float, float]:
+    """(경고, 중단) 임계. 긴 글은 (CHANGE_RATE_WARN, CHANGE_RATE_ABORT) 그대로."""
+    n = len(re.sub(r"\s+", "", before))
+    if n >= SHORT_END:
+        return CHANGE_RATE_WARN, CHANGE_RATE_ABORT
+    t = 0.0 if n <= SHORT_FULL else (n - SHORT_FULL) / (SHORT_END - SHORT_FULL)
+    lerp = lambda s, b: s + (b - s) * t  # noqa: E731
+    return lerp(SHORT_WARN, CHANGE_RATE_WARN), lerp(SHORT_ABORT, CHANGE_RATE_ABORT)
+
 # 마크업 전용 줄: 코드 펜스·수평선·표 구분선 등 — ignore_markup 모드에서 제거.
 _MARKUP_ONLY_LINE_RE = re.compile(
     r"^\s*(?:```.*|~~~.*|-{3,}|\*{3,}|={3,}|\|[\s:\-|]*)\s*$"

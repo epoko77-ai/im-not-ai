@@ -295,13 +295,14 @@ def main(argv: list[str] | None = None) -> int:
 
     # --- P0 문자율 (기존 verify_change_rate.py와 동일 판정) ---------------
     rate = _m.change_rate(before, after, ignore_markup=args.ignore_markup)
-    abort = rate >= _m.CHANGE_RATE_ABORT
-    if _m.CHANGE_RATE_WARN <= rate < _m.CHANGE_RATE_ABORT:
+    warn_th, abort_th = _m.change_rate_thresholds(before)  # 짧은 글은 임계를 올린다
+    abort = rate >= abort_th
+    if warn_th <= rate < abort_th:
         warn = True
     scope = "본문만 (마크업 제외)" if args.ignore_markup else "전문"
     if abort:
         p0_verdict = "ABORT — 강제 중단. 윤문본 채택 금지"
-    elif rate >= _m.CHANGE_RATE_WARN:
+    elif rate >= warn_th:
         p0_verdict = "WARN — 과윤문 경고"
     else:
         p0_verdict = "OK"
@@ -309,7 +310,7 @@ def main(argv: list[str] | None = None) -> int:
         "rate": round(rate, 4), "scope": scope, "verdict": p0_verdict,
     }
     print(f"[P0 문자율] {rate * 100:.1f}% [{scope}] — {p0_verdict} "
-          f"(경고 {_m.CHANGE_RATE_WARN * 100:.0f}% / 중단 {_m.CHANGE_RATE_ABORT * 100:.0f}%)")
+          f"(경고 {warn_th * 100:.0f}% / 중단 {abort_th * 100:.0f}%)")
 
     # --- P1 목표 달성 (before z > +2.0인 어휘 S1 지표) --------------------
     try:

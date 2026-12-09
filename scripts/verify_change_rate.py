@@ -81,11 +81,12 @@ def main(argv: list[str] | None = None) -> int:
     after = strip_summary_block(_read(args.after))
 
     rate = _m.change_rate(before, after, ignore_markup=args.ignore_markup)
+    warn_th, abort_th = _m.change_rate_thresholds(before)  # 짧은 글은 임계를 올린다
     pct = rate * 100
 
-    if rate >= _m.CHANGE_RATE_ABORT:
+    if rate >= abort_th:
         verdict, code = "ABORT — 강제 중단. 윤문본 채택 금지", 2
-    elif rate >= _m.CHANGE_RATE_WARN:
+    elif rate >= warn_th:
         verdict, code = "WARN — 과윤문 경고. 사용자 고지 필요", 1
     else:
         verdict, code = "OK — 수렴", 0
@@ -94,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"change_rate: {pct:.1f}%  [{scope}]")
     print(
         f"gate: {verdict}  "
-        f"(경고 {_m.CHANGE_RATE_WARN * 100:.0f}% / 중단 {_m.CHANGE_RATE_ABORT * 100:.0f}%)"
+        f"(경고 {warn_th * 100:.0f}% / 중단 {abort_th * 100:.0f}%)"
     )
     return code
 
