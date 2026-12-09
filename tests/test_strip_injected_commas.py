@@ -79,6 +79,15 @@ class StripInjectedCommasTests(unittest.TestCase):
         self.assertIn("먹고,", out)
         self.assertNotIn("말하면서,", out)
 
+    def test_summary_block_untouched(self) -> None:
+        # #215: 요약 블록은 탐지 근거로 인용한 원문 쉼표를 담는다 — 본문만 고치고 블록은 그대로 둔다.
+        before = "기술이 빠르게 바뀐다."
+        summary = "<!-- HUMANIZE-SUMMARY\n  C-11 연결어미 뒤 쉼표: 2 → 0   # 되며, / 정의하고,\n-->\n"
+        after = "기술이 빠르게 변화하고, 기업은 느리다.\n\n" + summary
+        out, rep = strip_injected(before, after)
+        self.assertEqual(out, "기술이 빠르게 변화하고 기업은 느리다.\n\n" + summary)
+        self.assertEqual(rep["commas_removed"], 1)
+
     def test_noop_identity(self) -> None:
         before = "그대로다. 바뀐 게 없다."
         out, rep = strip_injected(before, before)

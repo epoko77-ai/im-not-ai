@@ -12,6 +12,8 @@ light 경로 실측(오염쌍 28편)에서 윤문 **후** 연결어미 쉼표가
 - 윤문이 새로 쓴 문장(원문에 없는 문장)에서만 연결어미 직후 쉼표를 제거한다.
   새 문장의 연결어미 쉼표는 필자의 것일 수 없다 — 편집 모델의 습관이다.
 - 따옴표(" " ' ' 「」 『』) 안은 건드리지 않는다.
+- 끝의 `<!-- HUMANIZE-SUMMARY -->` 블록은 본문이 아니라 탐지 근거를 인용한 메타데이터라
+  건드리지 않는다(#215) — restore_modality.py·lexical_layer.py restore와 같은 경계.
 
 사용:
     python3 scripts/strip_injected_commas.py --before a.txt --after b.md --out b.md --json
@@ -22,8 +24,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+
+# Codex 실행기는 runpy로 이 파일을 돌려 sys.path에 이 폴더가 없다 — 같은 폴더의 checks를 찾게 넣는다.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+import checks as _checks  # noqa: E402  (요약 블록 경계는 checks.split_summary_block 단일 출처)
 
 # 연결어미 + 쉼표. '자,'는 감탄사("자, 이제")와 충돌하므로 제외.
 # -아서/-어서의 모음 축약형(-져서/-해서/-여서)은 포함하되, 조사와 겹치는
@@ -74,15 +84,18 @@ def strip_injected(before: str, after: str, all_sentences: bool = False) -> tupl
     all_sentences=True: 전 문장(따옴표 안 제외) — 진단이 문서를 AI 산출물로
     판정하고 C-11을 티로 지목한 standard/heavy 경로 전용. 사람 532편 실측에서
     연결어미 쉼표는 사람 중앙값이 문장의 15%라 밀도만으로는 사람/주입을 못
-    가른다 — 그래서 이 모드는 밀도가 아니라 경로 판정(진단)에만 묶는다."""
+    가른다 — 그래서 이 모드는 밀도가 아니라 경로 판정(진단)에만 묶는다.
+
+    after 끝의 HUMANIZE-SUMMARY 블록은 떼어 두었다가 그대로 다시 붙인다."""
     originals = set() if all_sentences else {_norm(s) for s in _sentences(before)}
     total_removed = 0
     touched = 0
     parts: list[str] = []
     # 문장 단위로 처리하되 원문 화이트스페이스를 보존하기 위해 split 지점을 기억한다.
-    pieces = _SENT_SPLIT.split(after)
-    seps = _SENT_SPLIT.findall(after)
-    spans = [m.span() for m in _QUOTE_RE.finditer(after)]
+    body, summary = _checks.split_summary_block(after)
+    pieces = _SENT_SPLIT.split(body)
+    seps = _SENT_SPLIT.findall(body)
+    spans = [m.span() for m in _QUOTE_RE.finditer(body)]
     pos = 0
     for i, piece in enumerate(pieces):
         if piece.strip() and _norm(piece) not in originals:
@@ -98,7 +111,7 @@ def strip_injected(before: str, after: str, all_sentences: bool = False) -> tupl
             parts.append(seps[i])
             pos += len(seps[i])
     report = {"commas_removed": total_removed, "sentences_touched": touched}
-    return "".join(parts), report
+    return "".join(parts) + summary, report
 
 
 def main(argv: list[str] | None = None) -> int:
