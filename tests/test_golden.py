@@ -246,6 +246,23 @@ class StructureCheckTests(unittest.TestCase):
     def test_year_paren_not_counted_as_footnote_marker(self) -> None:
         self.assertEqual(checks.extract_inline_markers("보고서(2024)에 따르면"), [])
 
+    # --- 괄호 안 소수는 각주 표시가 아니다 (#177) ---------------------------
+    # 「0.2)」의 「2)」를 각주 표시로 읽어 footnote_anchor 오탐이 났다.
+    # 문장 끝 마침표 뒤 표시(「…다.1)」)는 계속 각주 표시로 잡아야 한다.
+
+    def test_decimal_in_paren_not_counted_as_footnote_marker(self) -> None:
+        for text in ("| 5fps 최대 (겹침 0.2) |",
+                     "카메라 (4.9MP)",
+                     "오차 범위 (±1.25)",
+                     "성장률 (전년 대비 12.345)"):
+            with self.subTest(text=text):
+                self.assertEqual(checks.extract_inline_markers(text), [])
+
+    def test_marker_after_sentence_period_still_counted(self) -> None:
+        text = "매출이 증가했다.1) 비용은 3.5% 줄었다.2)"
+        self.assertEqual([n for n, _ in checks.extract_inline_markers(text)],
+                         ["1", "2"])
+
     def test_footnote_count_decrease_detected(self) -> None:
         orig = "성장률은 3.1%였다.1) 물가는 2.4% 올랐다.2)"
         out = "성장률은 3.1%였다.1) 물가는 2.4% 올랐다."
