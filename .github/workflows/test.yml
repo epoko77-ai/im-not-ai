@@ -25,6 +25,9 @@ jobs:
       - run: python3 scripts/build_diagnosis_rules.py --check
       # 웹앱(Claude·ChatGPT Skills) 업로드용 ZIP 규칙 검사(SKILL.md 하나·200자 설명·참조 파일 실재).
       - run: python3 scripts/build_webapp_skill.py --check
+      # agent-rules/natural-korean.md(다른 코딩 에이전트용 공용 버전)가 output style 원본에서
+      # 재생성한 것과 일치하는지 검사. 원본만 고치고 재생성을 잊으면 여기서 막힌다.
+      - run: python3 scripts/build_agent_rules.py --check
       # install.sh 플래그 동작(--dry-run 기반). pytest가 .sh 파일은 수집하지 않아
       # 지금까지 CI에서 한 번도 실행된 적이 없다.
       - run: bash tests/test_install_flags.sh

@@ -7,6 +7,8 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_HOME="${CLAUDE_HOME:-$HOME/.claude}"
 CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
+GEMINI_HOME="${GEMINI_HOME:-$HOME/.gemini}"
+COPILOT_HOME="${COPILOT_HOME:-$HOME/.copilot}"
 DRYRUN=0
 
 case "${1:-}" in
@@ -42,6 +44,20 @@ for o in "$REPO/output-styles"/*.md; do
   [ -e "$o" ] || continue
   remove_if_ours "$CLAUDE_HOME/output-styles/$(basename "$o")" "$o"
 done
+
+# install.sh --agent-rules 가 전역 지시 파일에 넣은 natural-korean 블록만 지운다.
+# 블록 바깥의 사용자 내용과 파일 자체는 남긴다.
+if command -v python3 >/dev/null 2>&1; then
+  for f in "$CODEX_HOME/AGENTS.md" "$CODEX_HOME/AGENTS.override.md" \
+           "$GEMINI_HOME/GEMINI.md" "$COPILOT_HOME/copilot-instructions.md"; do
+    [ -f "$f" ] || continue
+    if [ "$DRYRUN" = 1 ]; then
+      python3 "$REPO/scripts/agent_rules_block.py" remove --target "$f" --dry-run || true
+    else
+      python3 "$REPO/scripts/agent_rules_block.py" remove --target "$f" || true
+    fi
+  done
+fi
 
 # ---- Gemini CLI ----
 if command -v gemini >/dev/null 2>&1; then

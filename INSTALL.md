@@ -148,11 +148,40 @@ cd im-not-ai
 | `--claude-only` / `--codex-only` / `--gemini-only` | 한쪽만 |
 | `--no-gemini` | Gemini 건너뜀 (Claude/Codex만) |
 | `--extras` | opt-in 부속 스킬(`extras/skills/`, 현재 commit-ko만)도 함께 설치 |
+| `--agent-rules` | 답변 문체 규칙(natural-korean)을 Codex·Gemini CLI·Antigravity·Copilot CLI의 전역 지시 파일에 블록으로 넣음 ([아래](#답변-문체를-다른-코딩-에이전트에도-적용-선택)) |
 | `--force` | 대상에 일반 파일/디렉토리가 있어도 `~/.claude/backups/<ts>/` 또는 `~/.codex/backups/<ts>/`에 원래 상대경로로 백업 후 덮어씀 |
 | `--dry-run` | 실제 변경 없이 수행할 작업만 출력 |
 | `-h`, `--help` | 도움말 |
 
-환경변수 `CLAUDE_HOME`(기본 `~/.claude`), `CODEX_HOME`(기본 `~/.codex`)로 설치 위치를 바꿀 수 있습니다.
+환경변수 `CLAUDE_HOME`(기본 `~/.claude`), `CODEX_HOME`(기본 `~/.codex`)로 설치 위치를 바꿀 수 있습니다. `--agent-rules`가 쓰는 위치는 `GEMINI_HOME`(기본 `~/.gemini`), `COPILOT_HOME`(기본 `~/.copilot`)으로 바꿉니다.
+
+## 답변 문체를 다른 코딩 에이전트에도 적용 (선택)
+
+Codex CLI, Gemini CLI, Antigravity, Copilot CLI에는 Claude Code의 output style 기능이 없습니다. 대신 세션마다 읽는 전역 지시 파일이 있어서, `natural-korean` 규칙을 그 파일에 넣으면 같은 규칙으로 답하게 할 수 있습니다.
+
+```bash
+./install.sh --agent-rules
+```
+
+설치된 도구를 감지해서 아래 파일 끝에 표시 주석으로 감싼 블록을 넣습니다. 파일이 없으면 새로 만듭니다.
+
+| 도구 | 블록을 넣는 파일 |
+|---|---|
+| Codex CLI | `~/.codex/AGENTS.md` (`AGENTS.override.md`가 비어 있지 않으면 그 파일) |
+| Gemini CLI, Antigravity | `~/.gemini/GEMINI.md` (두 도구가 같은 파일을 씁니다) |
+| Copilot CLI | `~/.copilot/copilot-instructions.md` |
+
+- **블록 바깥은 그대로 둡니다.** 사용자가 이 파일에 직접 쓴 내용은 바뀌지 않고, 고치기 전 원본은 각 도구 폴더의 `backups/<ts>/`에 복사해 둡니다.
+- **다시 설치하거나 업데이트하면 블록만 바뀝니다.** `./update.sh`는 `--agent-rules` 없이 `install.sh`를 다시 실행하는데, 이때 이미 넣은 블록만 최신 규칙으로 바꾸고 새로 넣지는 않습니다.
+- **제거**: `./uninstall.sh`가 블록만 지웁니다. 파일과 블록 바깥 내용은 남습니다.
+- **한 도구만**: `--codex-only`, `--gemini-only` 같은 옵션과 함께 쓰면 그 도구에만 넣습니다.
+
+블록 내용은 [`agent-rules/natural-korean.md`](agent-rules/natural-korean.md)입니다. 이 파일은 `scripts/build_agent_rules.py`가 Claude Code 스타일 파일에서 frontmatter를 떼어 만든 생성물이라 직접 고치지 않습니다. 스크립트를 쓰지 않는 환경에서는 이 파일 내용을 각 도구의 지시 파일에 붙여 넣어도 됩니다. Antigravity는 앱의 Customizations › Rules에서 전역 규칙으로 추가할 수도 있습니다.
+
+Claude Code의 output style과 다른 점이 있습니다.
+
+- **지시의 우선순위가 낮습니다.** output style은 시스템 프롬프트의 일부를 대신하지만, 다른 도구의 지시 파일은 다른 지시들과 함께 컨텍스트에 붙습니다. 그래서 프로젝트의 지시와 충돌하면 덜 지켜질 수 있습니다.
+- **Codex는 크기 제한이 있습니다.** Codex는 전역과 프로젝트의 `AGENTS.md`를 합쳐 기본 32KiB(`project_doc_max_bytes`)까지만 읽습니다. 블록이 약 15KB를 차지하므로, 프로젝트 `AGENTS.md`가 크면 `~/.codex/config.toml`에서 이 값을 늘립니다.
 
 ---
 
@@ -187,7 +216,7 @@ cd im-not-ai
 
 ## 제거
 
-- **스크립트 설치** — `./uninstall.sh`: 이 저장소를 가리키는 심링크만 제거(직접 둔 파일·각 CLI 홈의 `backups/`·`--copy` 설치본은 보존). `--extras`로 설치한 commit-ko와 `natural-korean` output style도 함께 정리됩니다. settings의 `outputStyle` 값은 직접 지우세요.
+- **스크립트 설치** — `./uninstall.sh`: 이 저장소를 가리키는 심링크만 제거(직접 둔 파일·각 CLI 홈의 `backups/`·`--copy` 설치본은 보존). `--extras`로 설치한 commit-ko와 `natural-korean` output style도 함께 정리됩니다. `--agent-rules`로 넣은 블록은 블록만 지우고 파일은 남깁니다. settings의 `outputStyle` 값은 직접 지우세요.
 - **Claude 마켓플레이스** — `/plugin uninstall humanize-korean`.
 - **GitHub Copilot 마켓플레이스 플러그인** — `copilot plugin uninstall humanize-korean@im-not-ai`.
 
