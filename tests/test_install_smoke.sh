@@ -70,6 +70,12 @@ for a in translationese-research-distiller korean-translation-scholar \
 done
 ok "에이전트 4종만 설치 (개발용 5종 제외)"
 
+# output style 은 플러그인이면 루트 output-styles/ 기본 스캔으로 실리지만,
+# 클론 설치는 install.sh 가 직접 연결해야 /output-style 목록에 나타난다.
+readable "$CLAUDE_HOME/output-styles/natural-korean.md" || fail "output style 누락: natural-korean.md"
+[ -L "$CLAUDE_HOME/output-styles/natural-korean.md" ] || fail "output style 이 심링크가 아님"
+ok "output style 심링크 도달"
+
 # codex references 는 저장소 안 상대 심링크다. v2.3.2 에서 끊어져 있었다.
 readable "$CODEX_HOME/skills/humanize-korean/references/ai-tell-taxonomy.md" \
   || fail "codex references 심링크 끊어짐"
@@ -140,6 +146,10 @@ readable "$CLAUDE_HOME/skills/humanize-korean/references/quick-rules.md" \
 readable "$CODEX_HOME/skills/humanize-korean/references/ai-tell-taxonomy.md" \
   || fail "--copy 에서 codex references 실체화 실패"
 ok "복사 설치 — references 실체화 확인"
+
+readable "$CLAUDE_HOME/output-styles/natural-korean.md" || fail "--copy 에서 output style 누락"
+[ -L "$CLAUDE_HOME/output-styles/natural-korean.md" ] && fail "--copy 인데 output style 이 심링크"
+ok "복사 설치 — output style 실체 복사"
 
 # #144 — 복사 설치는 조상에 .claude-plugin/ 이 없다. SKILL.md 유도를 그대로 돌려
 # 설치 트리 안의 scripts/ 에 닿는지, 그 스크립트가 저장소 없이 실행되는지 본다.

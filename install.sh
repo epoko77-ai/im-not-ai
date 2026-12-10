@@ -31,6 +31,7 @@ Usage: ./install.sh [options]
 
   설치된 CLI를 자동 감지해 humanize-korean 스킬을 전역 설치한다.
   Claude: ~/.claude/skills/{humanize-korean,humanize,humanize-scan,humanize-redo} + ~/.claude/agents/*.md
+          + ~/.claude/output-styles/natural-korean.md (설치만 함 — 적용은 사용자가 선택)
   Codex : ~/.codex/skills/humanize-korean
   Gemini: gemini extensions link (gemini-extension.json + GEMINI.md + commands/)
 
@@ -249,6 +250,13 @@ if [ "$DO_CLAUDE" != no ] && { [ "$DO_CLAUDE" = yes ] || has_claude_target; }; t
       install_one "$a" "$CLAUDE_HOME/agents/$(basename "$a")"
     done
   fi
+  # output style — 답변을 쓰는 단계에서 AI 티를 막는 생성 규칙(natural-korean).
+  # 플러그인 설치는 루트 output-styles/ 를 기본 스캔하므로 이 연결은 클론 설치 전용이다.
+  # 파일을 놓기만 하고 outputStyle 설정은 건드리지 않는다 — 적용은 사용자가 고른다.
+  for o in "$REPO/output-styles"/*.md; do
+    [ -e "$o" ] || continue
+    install_one "$o" "$CLAUDE_HOME/output-styles/$(basename "$o")"
+  done
   # 설치 후 정리 — 구버전 설치본이 남긴 범위 밖·은퇴 링크 제거 (#73).
   # 심링크 모드에서만 동작한다(복사 설치는 소유 판별 불가).
   if [ "$MODE" = symlink ]; then
@@ -290,6 +298,7 @@ fi
 echo ""
 echo "완료 (mode=$MODE)."
 echo "  Claude: 새 세션에서 /humanize-korean (또는 /humanize)"
+echo "          답변 문체(선택): /output-style natural-korean 또는 settings.json \"outputStyle\": \"natural-korean\""
 echo "  Codex : \$humanize-korean"
 echo "  Gemini: 새 세션에서 /humanize-korean (또는 /humanize)"
 echo "  업데이트: ./update.sh (새 버전 자동 감지 + 적용) · 제거: ./uninstall.sh"

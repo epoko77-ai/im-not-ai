@@ -73,6 +73,8 @@ im-not-ai/
 │   ├── humanize-diagnostician.md  # standard·heavy P1 진단 (지배 패턴 3~6개)
 │   ├── humanize-finalizer.md      # heavy P3 마무리 (의미 16항 + 자연성)
 │   └── korean-ai-tell-taxonomist.md  # 유지보수 (SSOT 갱신)
+├── output-styles/                 # Claude Code output style (플러그인 기본 스캔 위치 — plugin.json에 outputStyles 필드를 두지 않는다)
+│   └── natural-korean.md          # 룰북을 답변 생성 단계 규칙으로 손 파생. 플러그인 설치 시 humanize-korean:natural-korean. ID 정합은 tests/test_output_style.py
 ├── dev/agents/                    # 개발용 지원 5종 (scholar·distiller·gap-analyzer·metric-engineer·integrator) — 로더 범위 밖, --all-agents 전용
 ├── skills/                # 스킬 4종 (humanize-korean 오케스트레이터 + humanize·humanize-scan(정찰)·humanize-redo 진입)
 │   └── humanize-korean/
