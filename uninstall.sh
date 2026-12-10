@@ -38,6 +38,10 @@ for a in "$REPO/agents"/*.md "$REPO/dev/agents"/*.md; do
   [ -e "$a" ] || continue
   remove_if_ours "$CLAUDE_HOME/agents/$(basename "$a")" "$a"
 done
+for o in "$REPO/output-styles"/*.md; do
+  [ -e "$o" ] || continue
+  remove_if_ours "$CLAUDE_HOME/output-styles/$(basename "$o")" "$o"
+done
 
 # ---- Gemini CLI ----
 if command -v gemini >/dev/null 2>&1; then

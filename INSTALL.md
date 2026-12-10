@@ -45,6 +45,7 @@ Claude Code 세션에서:
 - 업데이트: `/plugin marketplace update im-not-ai` 후 `/plugin update humanize-korean`.
 - 제거: `/plugin uninstall humanize-korean`.
 - 구성요소: 스킬 4개(humanize-korean·humanize·humanize-scan·humanize-redo) + 서브에이전트 9개가 함께 설치됩니다.
+- 답변 문체용 output style `humanize-korean:natural-korean`도 함께 설치됩니다. 고르기 전에는 적용되지 않습니다([아래](#답변-문체--natural-korean-output-style-선택)).
 
 ### 방법 ② 클론 + 스크립트
 
@@ -57,6 +58,32 @@ cd im-not-ai
 `~/.claude/skills/`에 스킬 4개(humanize-korean·humanize·humanize-redo·humanize-scan), `~/.claude/agents/`에 **스킬이 실제로 쓰는 에이전트 4개**(런타임 3 — monolith·diagnostician·finalizer, 유지보수 1 — taxonomist)를 **심링크**합니다(저장소를 수정하면 즉시 반영). 새 세션에서 `/humanize-korean`.
 
 릴리스 회차용 개발 도구 5개는 `dev/agents/`에 있어 기본 설치와 플러그인 로더 범위 밖입니다 — 서브에이전트는 description 매칭으로 자동 라우팅되므로, 윤문과 무관한 정의가 전역 풀에 상주하면 다른 작업에서 잘못 호출될 수 있습니다. 레포 기여자처럼 전부 필요하면 `./install.sh --all-agents`.
+
+output style 파일(`output-styles/natural-korean.md`)은 `~/.claude/output-styles/`에 심링크합니다. 이 경로로 설치하면 스타일 이름이 `natural-korean`입니다.
+
+### 답변 문체 — natural-korean output style (선택)
+
+humanize-korean 스킬은 이미 쓴 글을 고칩니다. `natural-korean`은 같은 룰북(AI 티 패턴과 어휘 사전)을 Claude Code가 **답변을 쓰는 단계**에 적용하는 output style입니다. 대구 반복, 연결어미 뒤 쉼표, 결산 관용구, 빗댄 낱말 같은 표현을 처음부터 쓰지 않게 하고, 실측에서 사람이 더 많이 쓴 표현(`~를 통해`, `~것이다`)은 피하지 않게 합니다. 코드, 커밋 메시지, 인용에는 적용하지 않으며 Claude Code의 코딩 지침(`keep-coding-instructions: true`)은 그대로 유지합니다.
+
+설치 방법에 따라 스타일 이름이 다릅니다.
+
+| 설치 방법 | 스타일 이름 |
+|---|---|
+| 플러그인 마켓플레이스 | `humanize-korean:natural-korean` |
+| 클론 + `install.sh` | `natural-korean` |
+
+고르는 방법은 다음과 같습니다.
+
+- **CLI**: `/output-style humanize-korean:natural-korean`(클론 설치는 `/output-style natural-korean`). 인자 없이 `/output-style`을 실행하면 고를 수 있는 목록이 나옵니다.
+- **설정 파일**: `~/.claude/settings.json`(모든 프로젝트) 또는 `.claude/settings.local.json`(이 프로젝트)에 다음을 넣습니다. 데스크톱 앱은 이 방법을 씁니다.
+
+  ```json
+  { "outputStyle": "humanize-korean:natural-korean" }
+  ```
+
+output style은 한 번에 하나만 고를 수 있습니다. 다른 스타일을 쓰고 있었다면 그 스타일 대신 적용됩니다. 스타일 파일은 시작할 때 읽히므로 설치하거나 업데이트한 뒤에는 세션을 새로 시작합니다.
+
+이 스타일은 지시문이라서 결과를 보장하지는 않습니다. 붙여넣은 글을 윤문할 때는 변경률·서법 게이트가 있는 `/humanize-korean`을 그대로 쓰세요.
 
 ---
 
@@ -160,7 +187,7 @@ cd im-not-ai
 
 ## 제거
 
-- **스크립트 설치** — `./uninstall.sh`: 이 저장소를 가리키는 심링크만 제거(직접 둔 파일·각 CLI 홈의 `backups/`·`--copy` 설치본은 보존). `--extras`로 설치한 commit-ko도 함께 정리됩니다.
+- **스크립트 설치** — `./uninstall.sh`: 이 저장소를 가리키는 심링크만 제거(직접 둔 파일·각 CLI 홈의 `backups/`·`--copy` 설치본은 보존). `--extras`로 설치한 commit-ko와 `natural-korean` output style도 함께 정리됩니다. settings의 `outputStyle` 값은 직접 지우세요.
 - **Claude 마켓플레이스** — `/plugin uninstall humanize-korean`.
 - **GitHub Copilot 마켓플레이스 플러그인** — `copilot plugin uninstall humanize-korean@im-not-ai`.
 

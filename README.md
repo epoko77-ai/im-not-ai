@@ -57,6 +57,8 @@ Copilot에서 `humanize-korean 스킬로 이 글의 AI 티를 없애줘:`처럼 
 
 새 세션에서 `/humanize-korean` (또는 자연어로 "이 글 AI 티 없애줘").
 
+> **답변 문체도 바꿀 수 있습니다 (선택).** 플러그인에는 같은 룰북을 Claude Code가 답변을 쓰는 단계에 적용하는 output style `humanize-korean:natural-korean`이 들어 있습니다. `/output-style humanize-korean:natural-korean`으로 고르거나 settings에 `"outputStyle": "humanize-korean:natural-korean"`을 넣으면 적용됩니다. 자세한 내용: [`INSTALL.md`](INSTALL.md#답변-문체--natural-korean-output-style-선택)
+
 **Claude Code · Codex CLI — 클론 + 스크립트**
 
 ```bash
