@@ -45,6 +45,7 @@ Claude Code 세션에서:
 - 업데이트: `/plugin marketplace update im-not-ai` 후 `/plugin update humanize-korean`.
 - 제거: `/plugin uninstall humanize-korean`.
 - 구성요소: 스킬 4개(humanize-korean·humanize·humanize-scan·humanize-redo) + 서브에이전트 9개가 함께 설치됩니다.
+- 답변 문체용 output style `humanize-korean:natural-korean`도 함께 설치됩니다. 고르기 전에는 적용되지 않습니다([아래](#답변-문체--natural-korean-output-style-선택)).
 
 ### 방법 ② 클론 + 스크립트
 
@@ -57,6 +58,32 @@ cd im-not-ai
 `~/.claude/skills/`에 스킬 4개(humanize-korean·humanize·humanize-redo·humanize-scan), `~/.claude/agents/`에 **스킬이 실제로 쓰는 에이전트 4개**(런타임 3 — monolith·diagnostician·finalizer, 유지보수 1 — taxonomist)를 **심링크**합니다(저장소를 수정하면 즉시 반영). 새 세션에서 `/humanize-korean`.
 
 릴리스 회차용 개발 도구 5개는 `dev/agents/`에 있어 기본 설치와 플러그인 로더 범위 밖입니다 — 서브에이전트는 description 매칭으로 자동 라우팅되므로, 윤문과 무관한 정의가 전역 풀에 상주하면 다른 작업에서 잘못 호출될 수 있습니다. 레포 기여자처럼 전부 필요하면 `./install.sh --all-agents`.
+
+output style 파일(`output-styles/natural-korean.md`)은 심링크 대신 `~/.claude/output-styles/`에 **복사**합니다. Claude 데스크톱 앱의 설정 화면(Settings → Code)은 이 폴더의 심링크를 스타일 목록에서 빼기 때문입니다. 복사본이라서 저장소에서 스타일이 바뀌면 `./update.sh`나 `./install.sh`를 다시 실행해야 반영됩니다. 이 경로로 설치하면 스타일 이름이 `natural-korean`입니다.
+
+### 답변 문체 — natural-korean output style (선택)
+
+humanize-korean 스킬은 이미 쓴 글을 고칩니다. `natural-korean`은 같은 룰북(AI 티 패턴과 어휘 사전)을 Claude Code가 **답변을 쓰는 단계**에 적용하는 output style입니다. 대구 반복, 연결어미 뒤 쉼표, 결산 관용구, 빗댄 낱말 같은 표현을 처음부터 쓰지 않게 하고, 실측에서 사람이 더 많이 쓴 표현(`~를 통해`, `~것이다`)은 피하지 않게 합니다. 코드, 커밋 메시지, 인용에는 적용하지 않으며 Claude Code의 코딩 지침(`keep-coding-instructions: true`)은 그대로 유지합니다.
+
+설치 방법에 따라 스타일 이름이 다릅니다.
+
+| 설치 방법 | 스타일 이름 |
+|---|---|
+| 플러그인 마켓플레이스 | `humanize-korean:natural-korean` |
+| 클론 + `install.sh` | `natural-korean` |
+
+고르는 방법은 다음과 같습니다.
+
+- **CLI**: `/output-style humanize-korean:natural-korean`(클론 설치는 `/output-style natural-korean`). 인자 없이 `/output-style`을 실행하면 고를 수 있는 목록이 나옵니다.
+- **설정 파일**: `~/.claude/settings.json`(모든 프로젝트) 또는 `.claude/settings.local.json`(이 프로젝트)에 다음을 넣습니다. 데스크톱 앱은 이 방법을 씁니다.
+
+  ```json
+  { "outputStyle": "humanize-korean:natural-korean" }
+  ```
+
+output style은 한 번에 하나만 고를 수 있습니다. 다른 스타일을 쓰고 있었다면 그 스타일 대신 적용됩니다. 스타일 파일은 시작할 때 읽히므로 설치하거나 업데이트한 뒤에는 세션을 새로 시작합니다.
+
+이 스타일은 지시문이라서 결과를 보장하지는 않습니다. 붙여넣은 글을 윤문할 때는 변경률·서법 게이트가 있는 `/humanize-korean`을 그대로 쓰세요.
 
 ---
 
@@ -121,11 +148,40 @@ cd im-not-ai
 | `--claude-only` / `--codex-only` / `--gemini-only` | 한쪽만 |
 | `--no-gemini` | Gemini 건너뜀 (Claude/Codex만) |
 | `--extras` | opt-in 부속 스킬(`extras/skills/`, 현재 commit-ko만)도 함께 설치 |
+| `--agent-rules` | 답변 문체 규칙(natural-korean)을 Codex·Gemini CLI·Antigravity·Copilot CLI의 전역 지시 파일에 블록으로 넣음 ([아래](#답변-문체를-다른-코딩-에이전트에도-적용-선택)) |
 | `--force` | 대상에 일반 파일/디렉토리가 있어도 `~/.claude/backups/<ts>/` 또는 `~/.codex/backups/<ts>/`에 원래 상대경로로 백업 후 덮어씀 |
 | `--dry-run` | 실제 변경 없이 수행할 작업만 출력 |
 | `-h`, `--help` | 도움말 |
 
-환경변수 `CLAUDE_HOME`(기본 `~/.claude`), `CODEX_HOME`(기본 `~/.codex`)로 설치 위치를 바꿀 수 있습니다.
+환경변수 `CLAUDE_HOME`(기본 `~/.claude`), `CODEX_HOME`(기본 `~/.codex`)로 설치 위치를 바꿀 수 있습니다. `--agent-rules`가 쓰는 위치는 `GEMINI_HOME`(기본 `~/.gemini`), `COPILOT_HOME`(기본 `~/.copilot`)으로 바꿉니다.
+
+## 답변 문체를 다른 코딩 에이전트에도 적용 (선택)
+
+Codex CLI, Gemini CLI, Antigravity, Copilot CLI에는 Claude Code의 output style 기능이 없습니다. 대신 세션마다 읽는 전역 지시 파일이 있어서, `natural-korean` 규칙을 그 파일에 넣으면 같은 규칙으로 답하게 할 수 있습니다.
+
+```bash
+./install.sh --agent-rules
+```
+
+설치된 도구를 감지해서 아래 파일 끝에 표시 주석으로 감싼 블록을 넣습니다. 파일이 없으면 새로 만듭니다.
+
+| 도구 | 블록을 넣는 파일 |
+|---|---|
+| Codex CLI | `~/.codex/AGENTS.md` (`AGENTS.override.md`가 비어 있지 않으면 그 파일) |
+| Gemini CLI, Antigravity | `~/.gemini/GEMINI.md` (두 도구가 같은 파일을 씁니다) |
+| Copilot CLI | `~/.copilot/copilot-instructions.md` |
+
+- **블록 바깥은 그대로 둡니다.** 사용자가 이 파일에 직접 쓴 내용은 바뀌지 않고, 고치기 전 원본은 각 도구 폴더의 `backups/<ts>/`에 복사해 둡니다.
+- **다시 설치하거나 업데이트하면 블록만 바뀝니다.** `./update.sh`는 `--agent-rules` 없이 `install.sh`를 다시 실행하는데, 이때 이미 넣은 블록만 최신 규칙으로 바꾸고 새로 넣지는 않습니다.
+- **제거**: `./uninstall.sh`가 블록만 지웁니다. 파일과 블록 바깥 내용은 남습니다.
+- **한 도구만**: `--codex-only`, `--gemini-only` 같은 옵션과 함께 쓰면 그 도구에만 넣습니다.
+
+블록 내용은 [`agent-rules/natural-korean.md`](agent-rules/natural-korean.md)입니다. 이 파일은 `scripts/build_agent_rules.py`가 Claude Code 스타일 파일에서 frontmatter를 떼어 만든 생성물이라 직접 고치지 않습니다. 스크립트를 쓰지 않는 환경에서는 이 파일 내용을 각 도구의 지시 파일에 붙여 넣어도 됩니다. Antigravity는 앱의 Customizations › Rules에서 전역 규칙으로 추가할 수도 있습니다.
+
+Claude Code의 output style과 다른 점이 있습니다.
+
+- **지시의 우선순위가 낮습니다.** output style은 시스템 프롬프트의 일부를 대신하지만, 다른 도구의 지시 파일은 다른 지시들과 함께 컨텍스트에 붙습니다. 그래서 프로젝트의 지시와 충돌하면 덜 지켜질 수 있습니다.
+- **Codex는 크기 제한이 있습니다.** Codex는 전역과 프로젝트의 `AGENTS.md`를 합쳐 기본 32KiB(`project_doc_max_bytes`)까지만 읽습니다. 블록이 약 15KB를 차지하므로, 프로젝트 `AGENTS.md`가 크면 `~/.codex/config.toml`에서 이 값을 늘립니다.
 
 ---
 
@@ -160,7 +216,7 @@ cd im-not-ai
 
 ## 제거
 
-- **스크립트 설치** — `./uninstall.sh`: 이 저장소를 가리키는 심링크만 제거(직접 둔 파일·각 CLI 홈의 `backups/`·`--copy` 설치본은 보존). `--extras`로 설치한 commit-ko도 함께 정리됩니다.
+- **스크립트 설치** — `./uninstall.sh`: 이 저장소를 가리키는 심링크만 제거(직접 둔 파일·각 CLI 홈의 `backups/`·`--copy` 설치본은 보존). `--extras`로 설치한 commit-ko와 `natural-korean` output style 복사본도 함께 정리됩니다(같은 이름이라도 직접 만든 스타일 파일은 남깁니다). `--agent-rules`로 넣은 블록은 블록만 지우고 파일은 남깁니다. settings의 `outputStyle` 값은 직접 지우세요.
 - **Claude 마켓플레이스** — `/plugin uninstall humanize-korean`.
 - **GitHub Copilot 마켓플레이스 플러그인** — `copilot plugin uninstall humanize-korean@im-not-ai`.
 

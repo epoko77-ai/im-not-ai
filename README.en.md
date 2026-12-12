@@ -113,6 +113,10 @@ cd im-not-ai && ./install.sh
 
 Then paste Korean text and ask for it in plain language ("이 글 AI 티 없애줘"), or call `/humanize-korean`. Copilot and Codex run the single-call path only; the multi-call diagnose/finalize paths are Claude Code-specific. Full guide: [`INSTALL.md`](INSTALL.md).
 
+**Optional output style (Claude Code)**: the plugin also ships `humanize-korean:natural-korean`, which applies the same rulebook while Claude Code *writes* its Korean answers, so they need no fixing afterwards. Select it with `/output-style humanize-korean:natural-korean` or `"outputStyle": "humanize-korean:natural-korean"` in settings (`natural-korean` for the clone + script install). It keeps Claude Code's coding instructions and leaves code, commit messages and quotes alone.
+
+**Other coding agents**: Codex CLI, Gemini CLI, Antigravity and Copilot CLI have no output styles, so `./install.sh --agent-rules` puts the same rules into their global instruction files (`~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`, `~/.copilot/copilot-instructions.md`) as a marked block. Text outside the block is left untouched, and `./uninstall.sh` removes only the block. See [`INSTALL.md`](INSTALL.md#답변-문체를-다른-코딩-에이전트에도-적용-선택).
+
 ## Ethics
 
 This is a **Korean writing-quality tool**, not an "AI detector bypass." It is not a guarantee of academic or journalistic integrity, and it will not launder a text's provenance — it only removes the syntactic residue of English-shaped generation. The taxonomy is free to reuse for research, teaching and tool integration under MIT.

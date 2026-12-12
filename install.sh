@@ -7,15 +7,19 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_HOME="${CLAUDE_HOME:-$HOME/.claude}"
 CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
+GEMINI_HOME="${GEMINI_HOME:-$HOME/.gemini}"     # Gemini CLI·Antigravity 공용 전역 폴더
+COPILOT_HOME="${COPILOT_HOME:-$HOME/.copilot}"
 
 MODE=symlink          # symlink | copy
 DO_CLAUDE=auto        # auto | yes | no
 DO_CODEX=auto
 DO_GEMINI=auto
+DO_COPILOT=auto       # --agent-rules 전용 대상(Copilot 은 스킬을 마켓플레이스로 설치한다)
 FORCE=0
 DRYRUN=0
 ALL_AGENTS=0
 EXTRAS=0
+AGENT_RULES=0
 TS="$(date +%Y%m%d-%H%M%S)"
 
 # 스킬 런타임이 호출하는 3종 + 별도 명령으로만 트리거되는 유지보수 1종 = 루트 agents/ 전체.
@@ -31,6 +35,7 @@ Usage: ./install.sh [options]
 
   설치된 CLI를 자동 감지해 humanize-korean 스킬을 전역 설치한다.
   Claude: ~/.claude/skills/{humanize-korean,humanize,humanize-scan,humanize-redo} + ~/.claude/agents/*.md
+          + ~/.claude/output-styles/natural-korean.md (복사본. 설치만 함 — 적용은 사용자가 선택)
   Codex : ~/.codex/skills/humanize-korean
   Gemini: gemini extensions link (gemini-extension.json + GEMINI.md + commands/)
 
@@ -51,19 +56,28 @@ Options:
   --dry-run       실제 변경 없이 수행할 작업만 출력
   -h, --help      이 도움말
 
-Env overrides: CLAUDE_HOME(기본 ~/.claude), CODEX_HOME(기본 ~/.codex)
+  --agent-rules   답변 문체 규칙(natural-korean)을 다른 코딩 에이전트의 전역 지시 파일에
+                  표시 주석 블록으로 넣는다(opt-in). 블록 바깥 내용은 건드리지 않는다.
+                    Codex  : ~/.codex/AGENTS.md (AGENTS.override.md 가 있으면 그 파일)
+                    Gemini CLI·Antigravity: ~/.gemini/GEMINI.md
+                    Copilot CLI: ~/.copilot/copilot-instructions.md
+                  이 옵션 없이 실행하면 새로 넣지 않고, 이미 넣은 블록만 최신 내용으로 바꾼다.
+
+Env overrides: CLAUDE_HOME(기본 ~/.claude), CODEX_HOME(기본 ~/.codex),
+               GEMINI_HOME(기본 ~/.gemini), COPILOT_HOME(기본 ~/.copilot)
 H
 }
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --copy) MODE=copy ;;
-    --claude-only) DO_CODEX=no; DO_GEMINI=no ;;
-    --codex-only) DO_CLAUDE=no; DO_GEMINI=no ;;
-    --gemini-only) DO_CLAUDE=no; DO_CODEX=no; DO_GEMINI=yes ;;
+    --claude-only) DO_CODEX=no; DO_GEMINI=no; DO_COPILOT=no ;;
+    --codex-only) DO_CLAUDE=no; DO_GEMINI=no; DO_COPILOT=no ;;
+    --gemini-only) DO_CLAUDE=no; DO_CODEX=no; DO_GEMINI=yes; DO_COPILOT=no ;;
     --no-gemini) DO_GEMINI=no ;;
     --all-agents) ALL_AGENTS=1 ;;
     --extras) EXTRAS=1 ;;
+    --agent-rules) AGENT_RULES=1 ;;
     --force) FORCE=1 ;;
     --dry-run) DRYRUN=1 ;;
     -h|--help) print_help; exit 0 ;;
@@ -145,6 +159,42 @@ prune_stale_agents() {
   done
   [ "$pruned" -gt 0 ] && echo "note: 구버전·은퇴 에이전트 링크 ${pruned}건 정리됨"
   return 0
+}
+
+# output style 은 심링크 모드에서도 복사한다. Claude 데스크톱 앱은 설정 화면(Settings → Code)의
+# 스타일 목록을 ~/.claude/output-styles 에서 직접 읽는데, readdir 결과를 Dirent.isFile() 로
+# 걸러 심링크를 빼 버린다. 심링크로 두면 CLI 와 실행 중인 세션의 메뉴에는 보이지만 설정
+# 화면에는 나타나지 않는다. 복사본이므로 저장소를 고친 뒤에는 install.sh·update.sh 를 다시
+# 돌려야 반영된다.
+# 소유 판별: 이 저장소 파일을 가리키는 심링크(구버전 설치)이거나, frontmatter description 에
+# humanize-korean 이 들어간 일반 파일만 이 저장소가 놓은 것으로 보고 갱신·제거한다.
+is_our_style() {  # <dest> <src>
+  local dest="$1" src="$2"
+  if [ -L "$dest" ]; then
+    [ "$(readlink "$dest")" = "$src" ]
+  else
+    [ -f "$dest" ] && grep -q '^description:.*humanize-korean' "$dest"
+  fi
+}
+
+install_style_copy() {  # <src> <dest>
+  local src="$1" dest="$2"
+  if [ -f "$dest" ] && [ ! -L "$dest" ] && cmp -s "$src" "$dest"; then
+    echo "ok (already current): $dest"; return 0
+  fi
+  run mkdir -p "$(dirname "$dest")"
+  if [ -L "$dest" ] || [ -e "$dest" ]; then
+    if is_our_style "$dest" "$src"; then
+      run rm -f "$dest"                       # 구버전 심링크 또는 이전 버전 복사본
+    elif [ "$FORCE" = 1 ]; then
+      backup_target "$dest" || return 1
+    else
+      echo "refuse: $dest 가 이미 있음 (이 저장소가 놓은 파일이 아님 — --force 로 백업 후 덮어쓰기)"
+      return 1
+    fi
+  fi
+  run cp "$src" "$dest"
+  echo "installed: $dest (복사본 — 데스크톱 앱 설정 화면이 심링크를 목록에서 빼기 때문)"
 }
 
 install_one() {
@@ -249,6 +299,14 @@ if [ "$DO_CLAUDE" != no ] && { [ "$DO_CLAUDE" = yes ] || has_claude_target; }; t
       install_one "$a" "$CLAUDE_HOME/agents/$(basename "$a")"
     done
   fi
+  # output style — 답변을 쓰는 단계에서 AI 티를 막는 생성 규칙(natural-korean).
+  # 플러그인 설치는 루트 output-styles/ 를 기본 스캔하므로 이 설치는 클론 설치 전용이다.
+  # 파일을 놓기만 하고 outputStyle 설정은 건드리지 않는다 — 적용은 사용자가 고른다.
+  # 심링크 모드에서도 복사한다(install_style_copy 주석 참고).
+  for o in "$REPO/output-styles"/*.md; do
+    [ -e "$o" ] || continue
+    install_style_copy "$o" "$CLAUDE_HOME/output-styles/$(basename "$o")"
+  done
   # 설치 후 정리 — 구버전 설치본이 남긴 범위 밖·은퇴 링크 제거 (#73).
   # 심링크 모드에서만 동작한다(복사 설치는 소유 판별 불가).
   if [ "$MODE" = symlink ]; then
@@ -287,10 +345,81 @@ else
   echo "== Gemini CLI: 건너뜀 (gemini 미감지 — 강제하려면 --gemini-only) =="
 fi
 
+# ---- 다른 코딩 에이전트의 전역 지시 파일 (natural-korean 공용 규칙) ----
+# Codex·Gemini CLI·Antigravity·Copilot CLI 에는 output style 이 없어서, 세션마다 읽는 전역
+# 지시 파일에 agent-rules/natural-korean.md 를 표시 주석 블록으로 넣는다. 사용자가 함께 쓰는
+# 파일이라 심링크로 덮지 않고, 블록 바깥은 scripts/agent_rules_block.py 가 그대로 둔다.
+# --agent-rules 가 없으면 새로 넣지 않고 이미 넣은 블록만 갱신한다(update.sh 가 이 경로를 탄다).
+AGENT_RULES_SRC="$REPO/agent-rules/natural-korean.md"
+AGENT_RULES_TOOL="$REPO/scripts/agent_rules_block.py"
+
+# Codex 는 전역 폴더에서 AGENTS.override.md 가 비어 있지 않으면 그 파일만 읽는다.
+codex_rules_target() {
+  if [ -s "$CODEX_HOME/AGENTS.override.md" ]; then
+    echo "$CODEX_HOME/AGENTS.override.md"
+  else
+    echo "$CODEX_HOME/AGENTS.md"
+  fi
+}
+
+agent_rules_one() {  # <대상 파일> <백업 루트(도구 홈)>
+  local target="$1" home="$2" action=refresh rc=0
+  [ "$AGENT_RULES" = 1 ] && action=install
+  local args=("$action" --target "$target" --source "$AGENT_RULES_SRC"
+              --backup "$home/backups/$TS/$(basename "$target")")
+  [ "$DRYRUN" = 1 ] && args+=(--dry-run)
+  python3 "$AGENT_RULES_TOOL" "${args[@]}" || rc=$?
+  [ "$rc" = 0 ] || echo "warn: $target 는 건너뜀 (위 메시지 참고)" >&2
+  return 0
+}
+
+AGENT_RULES_TARGETS=()
+if [ "$DO_CODEX" != no ] && { [ "$DO_CODEX" = yes ] || has_codex_target; }; then
+  AGENT_RULES_TARGETS+=("$(codex_rules_target)|$CODEX_HOME")
+fi
+if [ "$DO_GEMINI" != no ] && { [ "$DO_GEMINI" = yes ] || command -v gemini >/dev/null 2>&1 \
+     || command -v agy >/dev/null 2>&1 || [ -d "$GEMINI_HOME" ]; }; then
+  AGENT_RULES_TARGETS+=("$GEMINI_HOME/GEMINI.md|$GEMINI_HOME")
+fi
+if [ "$DO_COPILOT" != no ] && { command -v copilot >/dev/null 2>&1 || [ -d "$COPILOT_HOME" ]; }; then
+  AGENT_RULES_TARGETS+=("$COPILOT_HOME/copilot-instructions.md|$COPILOT_HOME")
+fi
+
+if ! command -v python3 >/dev/null 2>&1; then
+  if [ "$AGENT_RULES" = 1 ]; then
+    echo "error: --agent-rules 에는 python3 가 필요합니다 (다른 설치는 끝났습니다)" >&2
+    exit 1
+  fi
+elif [ "$AGENT_RULES" = 1 ]; then
+  echo "== 다른 코딩 에이전트 전역 지시 (natural-korean) =="
+  if [ "${#AGENT_RULES_TARGETS[@]}" -eq 0 ]; then
+    echo "note: Codex·Gemini CLI·Antigravity·Copilot CLI 를 찾지 못해 건너뜀"
+  fi
+  for t in ${AGENT_RULES_TARGETS[@]+"${AGENT_RULES_TARGETS[@]}"}; do
+    agent_rules_one "${t%%|*}" "${t#*|}"
+  done
+  # Codex 는 전역·프로젝트 AGENTS.md 를 합쳐 project_doc_max_bytes(기본 32KiB)까지만 읽고,
+  # 전역 파일을 먼저 읽는다. 블록이 차지한 만큼 프로젝트 AGENTS.md 몫이 줄어든다.
+  CODEX_RULES="$(codex_rules_target)"
+  if [ "$DRYRUN" != 1 ] && [ -f "$CODEX_RULES" ] \
+     && python3 "$AGENT_RULES_TOOL" status --target "$CODEX_RULES"; then
+    size="$(wc -c < "$CODEX_RULES" | tr -d ' ')"
+    echo "note: Codex 는 전역·프로젝트 AGENTS.md 를 합쳐 32KiB(32768 bytes)까지 읽습니다."
+    echo "      전역 파일이 ${size} bytes 라 프로젝트 AGENTS.md 에는 약 $((32768 - size)) bytes 가 남습니다."
+    echo "      모자라면 ~/.codex/config.toml 의 project_doc_max_bytes 를 늘리세요."
+  fi
+else
+  for t in ${AGENT_RULES_TARGETS[@]+"${AGENT_RULES_TARGETS[@]}"}; do
+    agent_rules_one "${t%%|*}" "${t#*|}"
+  done
+fi
+
 echo ""
 echo "완료 (mode=$MODE)."
 echo "  Claude: 새 세션에서 /humanize-korean (또는 /humanize)"
+echo "          답변 문체(선택): /output-style natural-korean 또는 settings.json \"outputStyle\": \"natural-korean\""
 echo "  Codex : \$humanize-korean"
 echo "  Gemini: 새 세션에서 /humanize-korean (또는 /humanize)"
+echo "  다른 에이전트 답변 문체(선택): ./install.sh --agent-rules (Codex·Gemini CLI·Antigravity·Copilot CLI)"
 echo "  업데이트: ./update.sh (새 버전 자동 감지 + 적용) · 제거: ./uninstall.sh"
 exit 0

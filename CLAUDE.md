@@ -63,6 +63,8 @@ im-not-ai/
 │   ├── verify_change_rate.py      # 하위 호환 문자 변경률 게이트
 │   ├── build_quick_rules.py       # taxonomy quick 메타 → quick-rules.md 빌드 (ID 드리프트 차단)
 │   ├── build_webapp_skill.py      # v2.5.4 웹앱(Claude·ChatGPT Skills) 업로드 ZIP 빌드 — 릴리스 워크플로가 자산으로 첨부
+│   ├── build_agent_rules.py       # output-styles/natural-korean.md → agent-rules/natural-korean.md (frontmatter 제거, `--check`)
+│   ├── agent_rules_block.py       # 전역 지시 파일의 natural-korean 블록 install·refresh·remove (블록 바깥 보존)
 │   ├── build_social_preview_v2.py
 │   └── make_thumbnail.py
 ├── tests/                         # pytest — metrics 단위 + 청킹 + 빌드 sync + golden 픽스처
@@ -73,6 +75,10 @@ im-not-ai/
 │   ├── humanize-diagnostician.md  # standard·heavy P1 진단 (지배 패턴 3~6개)
 │   ├── humanize-finalizer.md      # heavy P3 마무리 (의미 16항 + 자연성)
 │   └── korean-ai-tell-taxonomist.md  # 유지보수 (SSOT 갱신)
+├── output-styles/                 # Claude Code output style (플러그인 기본 스캔 위치 — plugin.json에 outputStyles 필드를 두지 않는다)
+│   └── natural-korean.md          # 룰북을 답변 생성 단계 규칙으로 손 파생. 플러그인 설치 시 humanize-korean:natural-korean. ID 정합은 tests/test_output_style.py. 본문은 도구 중립으로 쓴다(공용 버전의 원본). 클론 설치는 install.sh가 심링크 대신 복사한다(데스크톱 앱 설정 화면이 심링크를 목록에서 뺌)
+├── agent-rules/
+│   └── natural-korean.md          # 공용 버전 — 생성물(직접 편집 금지). build_agent_rules.py가 위 스타일에서 frontmatter만 떼어 만든다. install.sh --agent-rules가 Codex·Gemini CLI·Antigravity·Copilot 전역 지시 파일에 표시 주석 블록으로 넣는다(agent_rules_block.py)
 ├── dev/agents/                    # 개발용 지원 5종 (scholar·distiller·gap-analyzer·metric-engineer·integrator) — 로더 범위 밖, --all-agents 전용
 ├── skills/                # 스킬 4종 (humanize-korean 오케스트레이터 + humanize·humanize-scan(정찰)·humanize-redo 진입)
 │   └── humanize-korean/
