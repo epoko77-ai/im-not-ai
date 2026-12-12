@@ -75,10 +75,45 @@ done
 ok "에이전트 4종만 설치 (개발용 5종 제외)"
 
 # output style 은 플러그인이면 루트 output-styles/ 기본 스캔으로 실리지만,
-# 클론 설치는 install.sh 가 직접 연결해야 /output-style 목록에 나타난다.
-readable "$CLAUDE_HOME/output-styles/natural-korean.md" || fail "output style 누락: natural-korean.md"
-[ -L "$CLAUDE_HOME/output-styles/natural-korean.md" ] || fail "output style 이 심링크가 아님"
-ok "output style 심링크 도달"
+# 클론 설치는 install.sh 가 직접 놓아야 /output-style 목록에 나타난다.
+# 심링크 모드에서도 일반 파일이어야 한다 — 데스크톱 앱 설정 화면은 Dirent.isFile() 로
+# 걸러 심링크를 목록에서 뺀다.
+STYLE_DEST="$CLAUDE_HOME/output-styles/natural-korean.md"
+readable "$STYLE_DEST" || fail "output style 누락: natural-korean.md"
+[ -L "$STYLE_DEST" ] && fail "output style 이 심링크 — 데스크톱 앱 설정 화면에서 빠진다"
+cmp -s "$STYLE_DEST" "$REPO/output-styles/natural-korean.md" || fail "output style 복사본이 저장소 파일과 다름"
+ok "output style 이 일반 파일 복사본으로 놓임 (심링크 모드)"
+
+# 구버전 설치(저장소를 가리키는 심링크)를 다시 설치하면 복사본으로 바뀌어야 한다.
+rm "$STYLE_DEST" && ln -s "$REPO/output-styles/natural-korean.md" "$STYLE_DEST"
+"$REPO/install.sh" --claude-only --no-gemini >"$TMP/install-style.log" 2>&1 \
+  || { cat "$TMP/install-style.log" >&2; fail "구버전 심링크 위 재설치 실패"; }
+[ -L "$STYLE_DEST" ] && fail "구버전 심링크가 복사본으로 바뀌지 않음"
+cmp -s "$STYLE_DEST" "$REPO/output-styles/natural-korean.md" || fail "전환된 복사본이 저장소 파일과 다름"
+ok "구버전 심링크 → 복사본 전환"
+
+# 이전 버전 복사본은 갱신하고, 사용자가 직접 둔 같은 이름의 파일은 덮어쓰지 않는다.
+printf -- '---\nname: natural-korean\ndescription: 이전 버전 humanize-korean 스타일\n---\n' > "$STYLE_DEST"
+"$REPO/install.sh" --claude-only --no-gemini >"$TMP/install-style2.log" 2>&1 \
+  || { cat "$TMP/install-style2.log" >&2; fail "이전 버전 복사본 위 재설치 실패"; }
+cmp -s "$STYLE_DEST" "$REPO/output-styles/natural-korean.md" || fail "이전 버전 복사본이 갱신되지 않음"
+"$REPO/uninstall.sh" >"$TMP/uninstall-copy.log" 2>&1 || { cat "$TMP/uninstall-copy.log" >&2; fail "uninstall.sh 실패"; }
+[ -e "$STYLE_DEST" ] && fail "uninstall.sh 가 output style 복사본을 지우지 않음"
+ok "이전 버전 복사본 갱신 + uninstall.sh 가 복사본을 지움"
+printf -- '---\nname: natural-korean\ndescription: 내가 만든 스타일\n---\n' > "$STYLE_DEST"
+cp "$STYLE_DEST" "$TMP/user-style.orig"
+if "$REPO/install.sh" --claude-only --no-gemini >"$TMP/install-style3.log" 2>&1; then
+  fail "사용자 파일이 있는데 install.sh 가 성공함 (거부해야 함)"
+fi
+grep -q 'refuse: .*natural-korean.md' "$TMP/install-style3.log" || { cat "$TMP/install-style3.log" >&2; fail "거부 메시지 없음"; }
+cmp -s "$STYLE_DEST" "$TMP/user-style.orig" || fail "사용자 파일이 덮어써짐"
+ok "사용자 파일은 거부 후 보존"
+"$REPO/uninstall.sh" >"$TMP/uninstall-style.log" 2>&1 || { cat "$TMP/uninstall-style.log" >&2; fail "uninstall.sh 실패"; }
+cmp -s "$STYLE_DEST" "$TMP/user-style.orig" || fail "uninstall.sh 가 사용자 파일을 지움"
+rm "$STYLE_DEST"
+"$REPO/install.sh" --no-gemini >"$TMP/install-restore.log" 2>&1 \
+  || { cat "$TMP/install-restore.log" >&2; fail "재설치 실패"; }
+ok "uninstall.sh 는 사용자 파일을 남김"
 
 # codex references 는 저장소 안 상대 심링크다. v2.3.2 에서 끊어져 있었다.
 readable "$CODEX_HOME/skills/humanize-korean/references/ai-tell-taxonomy.md" \
@@ -155,6 +190,8 @@ ok "복사 설치 — references 실체화 확인"
 
 readable "$CLAUDE_HOME/output-styles/natural-korean.md" || fail "--copy 에서 output style 누락"
 [ -L "$CLAUDE_HOME/output-styles/natural-korean.md" ] && fail "--copy 인데 output style 이 심링크"
+cmp -s "$CLAUDE_HOME/output-styles/natural-korean.md" "$REPO/output-styles/natural-korean.md" \
+  || fail "--copy 의 output style 이 저장소 파일과 다름"
 ok "복사 설치 — output style 실체 복사"
 
 # #144 — 복사 설치는 조상에 .claude-plugin/ 이 없다. SKILL.md 유도를 그대로 돌려

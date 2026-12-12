@@ -59,7 +59,7 @@ cd im-not-ai
 
 릴리스 회차용 개발 도구 5개는 `dev/agents/`에 있어 기본 설치와 플러그인 로더 범위 밖입니다 — 서브에이전트는 description 매칭으로 자동 라우팅되므로, 윤문과 무관한 정의가 전역 풀에 상주하면 다른 작업에서 잘못 호출될 수 있습니다. 레포 기여자처럼 전부 필요하면 `./install.sh --all-agents`.
 
-output style 파일(`output-styles/natural-korean.md`)은 `~/.claude/output-styles/`에 심링크합니다. 이 경로로 설치하면 스타일 이름이 `natural-korean`입니다.
+output style 파일(`output-styles/natural-korean.md`)은 심링크 대신 `~/.claude/output-styles/`에 **복사**합니다. Claude 데스크톱 앱의 설정 화면(Settings → Code)은 이 폴더의 심링크를 스타일 목록에서 빼기 때문입니다. 복사본이라서 저장소에서 스타일이 바뀌면 `./update.sh`나 `./install.sh`를 다시 실행해야 반영됩니다. 이 경로로 설치하면 스타일 이름이 `natural-korean`입니다.
 
 ### 답변 문체 — natural-korean output style (선택)
 
@@ -216,7 +216,7 @@ cd im-not-ai
 
 ## 제거
 
-- **스크립트 설치** — `./uninstall.sh`: 이 저장소를 가리키는 심링크만 제거(직접 둔 파일·각 CLI 홈의 `backups/`·`--copy` 설치본은 보존). `--extras`로 설치한 commit-ko와 `natural-korean` output style도 함께 정리됩니다. `--agent-rules`로 넣은 블록은 블록만 지우고 파일은 남깁니다. settings의 `outputStyle` 값은 직접 지우세요.
+- **스크립트 설치** — `./uninstall.sh`: 이 저장소를 가리키는 심링크만 제거(직접 둔 파일·각 CLI 홈의 `backups/`·`--copy` 설치본은 보존). `--extras`로 설치한 commit-ko와 `natural-korean` output style 복사본도 함께 정리됩니다(같은 이름이라도 직접 만든 스타일 파일은 남깁니다). `--agent-rules`로 넣은 블록은 블록만 지우고 파일은 남깁니다. settings의 `outputStyle` 값은 직접 지우세요.
 - **Claude 마켓플레이스** — `/plugin uninstall humanize-korean`.
 - **GitHub Copilot 마켓플레이스 플러그인** — `copilot plugin uninstall humanize-korean@im-not-ai`.
 

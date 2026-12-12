@@ -35,7 +35,7 @@ Usage: ./install.sh [options]
 
   설치된 CLI를 자동 감지해 humanize-korean 스킬을 전역 설치한다.
   Claude: ~/.claude/skills/{humanize-korean,humanize,humanize-scan,humanize-redo} + ~/.claude/agents/*.md
-          + ~/.claude/output-styles/natural-korean.md (설치만 함 — 적용은 사용자가 선택)
+          + ~/.claude/output-styles/natural-korean.md (복사본. 설치만 함 — 적용은 사용자가 선택)
   Codex : ~/.codex/skills/humanize-korean
   Gemini: gemini extensions link (gemini-extension.json + GEMINI.md + commands/)
 
@@ -161,6 +161,42 @@ prune_stale_agents() {
   return 0
 }
 
+# output style 은 심링크 모드에서도 복사한다. Claude 데스크톱 앱은 설정 화면(Settings → Code)의
+# 스타일 목록을 ~/.claude/output-styles 에서 직접 읽는데, readdir 결과를 Dirent.isFile() 로
+# 걸러 심링크를 빼 버린다. 심링크로 두면 CLI 와 실행 중인 세션의 메뉴에는 보이지만 설정
+# 화면에는 나타나지 않는다. 복사본이므로 저장소를 고친 뒤에는 install.sh·update.sh 를 다시
+# 돌려야 반영된다.
+# 소유 판별: 이 저장소 파일을 가리키는 심링크(구버전 설치)이거나, frontmatter description 에
+# humanize-korean 이 들어간 일반 파일만 이 저장소가 놓은 것으로 보고 갱신·제거한다.
+is_our_style() {  # <dest> <src>
+  local dest="$1" src="$2"
+  if [ -L "$dest" ]; then
+    [ "$(readlink "$dest")" = "$src" ]
+  else
+    [ -f "$dest" ] && grep -q '^description:.*humanize-korean' "$dest"
+  fi
+}
+
+install_style_copy() {  # <src> <dest>
+  local src="$1" dest="$2"
+  if [ -f "$dest" ] && [ ! -L "$dest" ] && cmp -s "$src" "$dest"; then
+    echo "ok (already current): $dest"; return 0
+  fi
+  run mkdir -p "$(dirname "$dest")"
+  if [ -L "$dest" ] || [ -e "$dest" ]; then
+    if is_our_style "$dest" "$src"; then
+      run rm -f "$dest"                       # 구버전 심링크 또는 이전 버전 복사본
+    elif [ "$FORCE" = 1 ]; then
+      backup_target "$dest" || return 1
+    else
+      echo "refuse: $dest 가 이미 있음 (이 저장소가 놓은 파일이 아님 — --force 로 백업 후 덮어쓰기)"
+      return 1
+    fi
+  fi
+  run cp "$src" "$dest"
+  echo "installed: $dest (복사본 — 데스크톱 앱 설정 화면이 심링크를 목록에서 빼기 때문)"
+}
+
 install_one() {
   local src="$1" dest="$2"
   run mkdir -p "$(dirname "$dest")"
@@ -264,11 +300,12 @@ if [ "$DO_CLAUDE" != no ] && { [ "$DO_CLAUDE" = yes ] || has_claude_target; }; t
     done
   fi
   # output style — 답변을 쓰는 단계에서 AI 티를 막는 생성 규칙(natural-korean).
-  # 플러그인 설치는 루트 output-styles/ 를 기본 스캔하므로 이 연결은 클론 설치 전용이다.
+  # 플러그인 설치는 루트 output-styles/ 를 기본 스캔하므로 이 설치는 클론 설치 전용이다.
   # 파일을 놓기만 하고 outputStyle 설정은 건드리지 않는다 — 적용은 사용자가 고른다.
+  # 심링크 모드에서도 복사한다(install_style_copy 주석 참고).
   for o in "$REPO/output-styles"/*.md; do
     [ -e "$o" ] || continue
-    install_one "$o" "$CLAUDE_HOME/output-styles/$(basename "$o")"
+    install_style_copy "$o" "$CLAUDE_HOME/output-styles/$(basename "$o")"
   done
   # 설치 후 정리 — 구버전 설치본이 남긴 범위 밖·은퇴 링크 제거 (#73).
   # 심링크 모드에서만 동작한다(복사 설치는 소유 판별 불가).

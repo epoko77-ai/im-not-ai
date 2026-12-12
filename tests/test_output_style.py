@@ -74,6 +74,12 @@ class NaturalKoreanStyleTests(unittest.TestCase):
             "force-for-plugin 은 플러그인을 켠 모든 사용자의 outputStyle 을 덮어쓴다",
         )
 
+    def test_description_carries_install_ownership_marker(self) -> None:
+        # install.sh·uninstall.sh 는 ~/.claude/output-styles 의 복사본이 이 저장소가 놓은
+        # 것인지 description 의 'humanize-korean' 으로 판별한다(is_our_style). 이 낱말이
+        # 빠지면 재설치가 이전 복사본을 사용자 파일로 보고 거부한다.
+        self.assertIn("humanize-korean", self.fields.get("description", ""))
+
     def test_cited_ids_exist_in_taxonomy(self) -> None:
         taxonomy_ids = set(_TAXONOMY_HEADING_RE.findall(TAXONOMY.read_text(encoding="utf-8")))
         cited = set(_ID_RE.findall(self.body))

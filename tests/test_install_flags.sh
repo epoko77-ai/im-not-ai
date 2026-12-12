@@ -49,6 +49,9 @@ claude_output="$(run_installer --claude-only)"
 assert_contains "$claude_output" "== Claude Code =="
 assert_contains "$claude_output" "+ ln -s $ROOT/skills/humanize-korean $TMP_HOME/.claude/skills/humanize-korean"
 assert_not_contains "$claude_output" "Claude Code: "
+# output style 은 심링크 모드에서도 복사한다(데스크톱 앱 설정 화면이 심링크를 목록에서 뺀다).
+assert_contains "$claude_output" "+ cp $ROOT/output-styles/natural-korean.md $TMP_HOME/.claude/output-styles/natural-korean.md"
+assert_not_contains "$claude_output" "+ ln -s $ROOT/output-styles/"
 rm -rf "$TMP_HOME/.claude"
 
 mkdir -p "$TMP_HOME/.codex"

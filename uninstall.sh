@@ -2,6 +2,7 @@
 # Humanize KR — 전역 설치 제거 스크립트
 # install.sh가 만든 "이 저장소를 가리키는 심링크"만 제거한다. 사용자가 직접 둔 파일이나
 # 다른 곳을 가리키는 링크, {CLI_HOME}/backups/ 백업은 건드리지 않는다. (--copy 설치본은 자동 삭제 대상 아님)
+# 예외 두 가지: 복사본으로 놓는 natural-korean output style, --agent-rules 가 넣은 블록.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -40,9 +41,21 @@ for a in "$REPO/agents"/*.md "$REPO/dev/agents"/*.md; do
   [ -e "$a" ] || continue
   remove_if_ours "$CLAUDE_HOME/agents/$(basename "$a")" "$a"
 done
+# output style 은 install.sh 가 복사본으로 놓는다(데스크톱 앱 설정 화면이 심링크를 목록에서
+# 빼기 때문). 이 저장소를 가리키는 심링크(구버전 설치)이거나 description 에 humanize-korean 이
+# 든 일반 파일만 지우고, 사용자가 직접 둔 같은 이름의 파일은 남긴다.
 for o in "$REPO/output-styles"/*.md; do
   [ -e "$o" ] || continue
-  remove_if_ours "$CLAUDE_HOME/output-styles/$(basename "$o")" "$o"
+  dest="$CLAUDE_HOME/output-styles/$(basename "$o")"
+  if [ -L "$dest" ]; then
+    remove_if_ours "$dest" "$o"
+  elif [ -f "$dest" ]; then
+    if grep -q '^description:.*humanize-korean' "$dest"; then
+      echo "+ rm $dest"; [ "$DRYRUN" = 1 ] || rm "$dest"
+    else
+      echo "skip (우리 것 아님): $dest"
+    fi
+  fi
 done
 
 # install.sh --agent-rules 가 전역 지시 파일에 넣은 natural-korean 블록만 지운다.
