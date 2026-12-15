@@ -383,6 +383,11 @@ class V20InterferenceTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(metrics_v2.by_passive_count(text), 0, text)
 
+    def test_by_passive_window_upper_bound(self) -> None:
+        """#175 — 중간 어절은 3개까지다. 문장부호 없이 이어진 다음 절의 피동은 세지 않는다."""
+        text = "그의 말에 의해 분위기가 바뀌었고 결국 회의는 연기되었다."
+        self.assertEqual(metrics_v2.by_passive_count(text), 0, text)
+
     # T2b
     def test_double_passive_detected(self) -> None:
         text = "이 문제는 분석되어진다. 그 사실은 잊혀진 지 오래다."
@@ -417,6 +422,12 @@ class V20InterferenceTests(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual(metrics_v2.double_passive_count(text), 1, text)
+
+    def test_double_passive_ignores_yeoji_noun(self) -> None:
+        """#175 — 명사 「여지(餘地)」는 이중 피동이 아니다."""
+        for text in ("개선의 여지가 있다.", "개선의 여지는 남아 있다.", "재론의 여지도 없다."):
+            with self.subTest(text=text):
+                self.assertEqual(metrics_v2.double_passive_count(text), 0, text)
 
     # T3
     def test_pronoun_density_high(self) -> None:
