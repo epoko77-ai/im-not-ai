@@ -49,6 +49,9 @@ claude_output="$(run_installer --claude-only)"
 assert_contains "$claude_output" "== Claude Code =="
 assert_contains "$claude_output" "+ ln -s $ROOT/skills/humanize-korean $TMP_HOME/.claude/skills/humanize-korean"
 assert_not_contains "$claude_output" "Claude Code: "
+# output style 은 심링크 모드에서도 복사한다(데스크톱 앱 설정 화면이 심링크를 목록에서 뺀다).
+assert_contains "$claude_output" "+ cp $ROOT/output-styles/natural-korean.md $TMP_HOME/.claude/output-styles/natural-korean.md"
+assert_not_contains "$claude_output" "+ ln -s $ROOT/output-styles/"
 rm -rf "$TMP_HOME/.claude"
 
 mkdir -p "$TMP_HOME/.codex"
@@ -142,6 +145,29 @@ if [ "$symlink_capable" = 1 ]; then
   echo "real install symlink check passed"
 else
   echo "skip: 이 환경은 심링크 생성 권한이 없어 실설치 절을 건너뜀 (fail-closed 동작은 install.sh 사후 검증이 담당)"
+fi
+
+# --agent-rules (dry-run) — 도구 폴더가 있으면 블록을 넣겠다고만 알리고 파일은 쓰지 않는다.
+# 옵션이 없으면 새 블록을 넣지 않는다(이미 넣은 블록만 갱신하는 경로).
+if env -i PATH="$MINIMAL_PATH" bash -c 'command -v python3' >/dev/null 2>&1; then
+  mkdir -p "$TMP_HOME/.codex" "$TMP_HOME/.gemini" "$TMP_HOME/.copilot"
+  rules_output="$(run_installer --agent-rules)"
+  assert_contains "$rules_output" "== 다른 코딩 에이전트 전역 지시 (natural-korean) =="
+  assert_contains "$rules_output" "+ (installed) natural-korean 블록: $TMP_HOME/.codex/AGENTS.md (dry-run)"
+  assert_contains "$rules_output" "+ (installed) natural-korean 블록: $TMP_HOME/.gemini/GEMINI.md (dry-run)"
+  assert_contains "$rules_output" "+ (installed) natural-korean 블록: $TMP_HOME/.copilot/copilot-instructions.md (dry-run)"
+  for f in .codex/AGENTS.md .gemini/GEMINI.md .copilot/copilot-instructions.md; do
+    if [ -e "$TMP_HOME/$f" ]; then
+      printf 'dry-run 이 파일을 만들었다: %s\n' "$TMP_HOME/$f" >&2
+      exit 1
+    fi
+  done
+  no_rules_output="$(run_installer)"
+  assert_not_contains "$no_rules_output" "natural-korean 블록"
+  rm -rf "$TMP_HOME/.codex" "$TMP_HOME/.gemini" "$TMP_HOME/.copilot"
+  echo "agent-rules dry-run check passed"
+else
+  echo "skip: 최소 PATH 에 python3 가 없어 --agent-rules 절을 건너뜀"
 fi
 
 echo "install flag tests passed"
