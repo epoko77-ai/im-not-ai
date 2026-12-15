@@ -274,6 +274,24 @@ def count_v26_tells(text: str) -> tuple[int, dict]:
     return total, per
 
 
+def c11_comma_density(text: str) -> dict:
+    """C-11 발동 판정용 연결어미 쉼표 밀도(#237). 정규식은 strip_injected_commas와 같은 것을 쓴다.
+
+    문턱 1,000자당 4.0 — 사람 산문 60편 중 12%, AI 글 33~60%가 넘는다. 모델이 직접 세지 않고
+    이 값을 보고 발동 여부를 정하게 한다(세는 일은 코드가, 고치는 일은 모델이)."""
+    try:
+        _here = os.path.dirname(os.path.abspath(__file__))
+        if _here not in sys.path:
+            sys.path.insert(0, _here)
+        from strip_injected_commas import _comma_eojeols  # noqa: E402
+
+        n = len(_comma_eojeols(text))
+    except Exception:  # noqa: BLE001 — 표시용 보조 지표, 실패해도 윤문은 진행
+        return {}
+    chars = len(text)
+    return {"count": n, "chars": chars, "per_1k": round(n / chars * 1000, 2) if chars else 0.0}
+
+
 def compute_route_hint(metrics_obj: dict) -> dict:
     """metrics_obj(compute_all 산출)로부터 route_hint 권고를 산출한다.
 
@@ -353,13 +371,19 @@ _INVERTED_METRICS = frozenset(
 )
 
 
+# 마커를 붙이지 않는 지표 (#237). 사람 산문 60편 vs AI 60편(essay 기본 장르) 실측에서
+# comma_segment_length ★S1이 사람 55% · Claude Fable 5% · Haiku 0% · GPT 85%로 켜졌다 —
+# Claude 글보다 사람 글에 더 붙는다. 정의 문제(#170)가 풀릴 때까지 값만 보이고 표시는 뗀다.
+_NO_MARKER_METRICS = frozenset({"comma_segment_length"})
+
+
 def _z_marker(z: float | None, key: str | None = None) -> str:
     """Emit a small star for values clearly in the AI band.
 
     ``key`` 가 단순화 축 지표면 부호를 뒤집어 판정한다. 키를 주지 않으면
     기존 동작(높을수록 AI 티)을 유지한다.
     """
-    if z is None:
+    if z is None or key in _NO_MARKER_METRICS:
         return ""
     if key in _INVERTED_METRICS:
         z = -z
@@ -383,6 +407,12 @@ _V2_COUNT_METRICS = (
 )
 
 
+# 사람 글에서 더 자주 >0이 되는 카운트 (#237, 사람 60편 vs AI 60편): pronoun_density 35% vs 5~10%,
+# double_particle_count 13% vs 0~10%, relative_clause_nesting 93% vs 65~85%.
+# 값은 보이되 "이것만으로 윤문하지 말 것"을 붙인다.
+_V2_OBSERVE_ONLY = frozenset({"pronoun_density", "double_particle_count", "relative_clause_nesting"})
+
+
 def _render_v2_counts(metrics_obj: dict) -> list[str]:
     """v2.0 카운트형 지표 원값 렌더.
 
@@ -404,8 +434,9 @@ def _render_v2_counts(metrics_obj: dict) -> list[str]:
             rendered = fmt.format(int(val))
         else:
             rendered = fmt.format(float(val))
-        lines.append(f"- {key} ({label}, 본진 {tell_id}): {rendered}")
-    lines.append("- 카운트 > 0 지표는 해당 본진 ID 처방(quick-rules.md·taxonomy)과 교차 확인 후 윤문할 것.")
+        note = "  (관측 — 사람 글에서 더 흔함, 이 값만으로 윤문하지 말 것)" if key in _V2_OBSERVE_ONLY else ""
+        lines.append(f"- {key} ({label}, 본진 {tell_id}): {rendered}{note}")
+    lines.append("- 카운트 > 0 지표(관측 표시 제외)는 해당 본진 ID 처방(quick-rules.md·taxonomy)과 교차 확인 후 윤문할 것.")
     lines.append("")
     return lines
 
@@ -449,6 +480,12 @@ def _render_block(metrics_obj: dict) -> str:
     lines.append(row("comma_usage_rate", "{:.2f}"))
     lines.append(row("ending_comma_rate", "{:.2f}"))
     lines.append(row("comma_segment_length", "{:.2f}"))
+    c11 = metrics_obj.get("c11_comma")
+    if c11:
+        lines.append(
+            f"- c11_comma_per_1k: {c11['per_1k']:.1f}  (연결어미 쉼표 {c11['count']}개 / {c11['chars']:,}자 — "
+            f"4.0 이상일 때만 C-11 발동, 미만이면 필자의 쉼표라 보존)"
+        )
 
     pivot_suffix = f"  (lexicon 매치: {', '.join(repr(p) for p in pivots)})" if pivots else ""
     lines.append(
@@ -465,7 +502,7 @@ def _render_block(metrics_obj: dict) -> str:
     lines.append("[근거 사용 가이드]")
     lines.append("- 위 점수는 *근거 보조*다. 단독 판정 금지(보고서 명시).")
     lines.append("- z>1.0 지표는 quick-rules.md S1·S2 패턴과 교차 확인 후 윤문할 것.")
-    lines.append("- ending_comma_rate가 ★ S1 트리거인 경우 C-11(연결어미 뒤 쉼표) 우선 손질.")
+    lines.append("- C-11(연결어미 뒤 쉼표)은 ending_comma_rate ★가 아니라 c11_comma_per_1k ≥ 4.0일 때만 절반가량 덜어낸다. 미만이면 보존.")
     lines.append("- conclusion_pivot 매치 토큰은 D-1·H-1 처방 적용 대상.")
     lines.append("")
     return "\n".join(lines)
@@ -871,6 +908,7 @@ def run_chunk_mode(args: argparse.Namespace, diagnosis: str | None) -> int:
                     metrics_obj = _metrics_mod.compute_all(
                         chunk_text, genre=args.genre, baseline_path=args.baseline
                     )
+                    metrics_obj["c11_comma"] = c11_comma_density(chunk_text)
                     metrics_path.write_text(
                         json.dumps(metrics_obj, ensure_ascii=False, indent=2),
                         encoding="utf-8",
@@ -1015,6 +1053,7 @@ def main(argv: list[str] | None = None) -> int:
             metrics_obj["_text"] = text
             metrics_obj.update(compute_route_hint(metrics_obj))
             metrics_obj.pop("_text", None)
+            metrics_obj["c11_comma"] = c11_comma_density(text)
             metrics_path.write_text(
                 json.dumps(metrics_obj, ensure_ascii=False, indent=2),
                 encoding="utf-8",
