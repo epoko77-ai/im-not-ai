@@ -28,6 +28,36 @@ class StripInjectedCommasTests(unittest.TestCase):
         self.assertEqual(out, after)
         self.assertEqual(rep["commas_removed"], 0)
 
+    def test_lightly_edited_sentence_keeps_author_commas(self) -> None:
+        # #237 — 다른 단어 하나만 고친 문장에서 원문 그대로인 필자의 쉼표를 지우던 버그.
+        before = "접촉을 최소화하고, 대규모 검사를 시행해서 확진자를 찾아내며, 접촉자를 격리했다."
+        after = "접촉을 최소화하고, 대규모 검사로 확진자를 찾아내며, 접촉자를 격리했다."
+        out, rep = strip_injected(before, after)
+        self.assertEqual(out, after)
+        self.assertEqual(rep["commas_removed"], 0)
+
+    def test_edited_sentence_strips_only_new_comma(self) -> None:
+        # 필자 쉼표(살지만,)는 남기고, 윤문이 새로 붙인 쉼표(늘리고,)만 지운다.
+        before = "그는 서울에 살지만, 마음은 고향에 있었다. 회사는 인력을 늘리고 예산을 줄였다."
+        after = "그는 서울에 살지만, 마음은 늘 고향에 있었다. 회사는 인력을 늘리고, 예산은 줄였다."
+        out, rep = strip_injected(before, after)
+        self.assertEqual(out, "그는 서울에 살지만, 마음은 늘 고향에 있었다. 회사는 인력을 늘리고 예산은 줄였다.")
+        self.assertEqual(rep["commas_removed"], 1)
+
+    def test_author_comma_budget_not_exceeded(self) -> None:
+        # 원문에 "늘리고,"가 한 번뿐인데 윤문이 두 번 쓰면 한 번만 남긴다.
+        before = "회사는 인력을 늘리고, 예산을 줄였다. 다음 해에도 같았다."
+        after = "회사는 인력을 늘리고, 예산은 줄였다. 다음 해에도 인력을 늘리고, 예산을 줄였다."
+        out, rep = strip_injected(before, after)
+        self.assertEqual(out, "회사는 인력을 늘리고, 예산은 줄였다. 다음 해에도 인력을 늘리고 예산을 줄였다.")
+        self.assertEqual(rep["commas_removed"], 1)
+
+    def test_enumeration_in_edited_sentence_kept(self) -> None:
+        before = "통근버스가 있고, 주5일 고정 업무이고, 시급도 나쁘지 않아 얼른 지원했다."
+        after = "통근버스가 있고, 주5일 고정 업무이고, 시급도 나쁘지 않아서 바로 지원했다."
+        out, _ = strip_injected(before, after)
+        self.assertEqual(out, after)
+
     def test_quoted_span_untouched(self) -> None:
         before = "원문이다."
         after = "그는 “밥을 먹고, 갔다”고 말하면서, 웃었다."
