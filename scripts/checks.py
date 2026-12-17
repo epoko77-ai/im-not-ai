@@ -244,7 +244,12 @@ def check_headings(original: str, output: str) -> list[Failure]:
 # by the '(' lookbehind; '(2024)' style years by the digit lookbehind.
 # Decimals like '(겹침 0.2)' are excluded by the digit+'.' lookbehind, which
 # still keeps a marker after a sentence-final period ("...증가했다.1)").
-_INLINE_MARKER = re.compile(r"(?<=\S)(?<![(\d])(?<!\d\.)(\d{1,3})\)")
+# Dates and ranges like '(2026-01-16)', '(2026/01/16)' are excluded by the
+# '-' and '/' lookbehind.
+_INLINE_MARKER = re.compile(r"(?<=\S)(?<![(\d\-/])(?<!\d\.)(\d{1,3})\)")
+# URLs and markdown link targets are masked before marker matching: a link
+# address ending in a digit ("[법령](https://…/제95조의2)") is not a marker.
+_LINK_TARGET = re.compile(r"(?<=\]\()[^()\s]+(?=\))|https?://[^\s()<>\[\]]+")
 _DEF_LABEL = re.compile(r"(?:^|(?<=\s))(\d{1,3})\)\s")
 _NUM_TOKEN = re.compile(r"\d+(?:[.,]\d+)*")
 
@@ -257,7 +262,8 @@ def extract_inline_markers(text: str) -> list[tuple[str, int]]:
     offset = 0
     for line in text.splitlines(keepends=True):
         if not _DEF_LINE.match(line):
-            for m in _INLINE_MARKER.finditer(line):
+            masked = _LINK_TARGET.sub(lambda m: "_" * len(m.group()), line)
+            for m in _INLINE_MARKER.finditer(masked):
                 markers.append((m.group(1), offset + m.start(1)))
         offset += len(line)
     return markers
