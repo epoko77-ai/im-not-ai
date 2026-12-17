@@ -290,6 +290,41 @@ class StructureCheckTests(unittest.TestCase):
         self.assertEqual([n for n, _ in checks.extract_inline_markers(text)],
                          ["1", "2"])
 
+    # --- 괄호 속 날짜·링크 주소 끝 숫자는 각주 표시가 아니다 (#239) ---------
+    # 출처 목록 「기관 (2026-01-16).」의 「16)」, 링크 주소가 숫자로 끝나는
+    # 「[법령](https://…/제95조의2)」의 「2)」를 각주 표시로 읽어, 각주 없는
+    # 글에서도 footnote_anchor 가 FAIL 했다.
+
+    def test_date_in_paren_not_counted_as_footnote_marker(self) -> None:
+        for text in ("통계청 (2026-01-16).",
+                     "기관 발표 (2026/01/16)",
+                     "기간 (1-12)"):
+            with self.subTest(text=text):
+                self.assertEqual(checks.extract_inline_markers(text), [])
+
+    def test_link_target_digit_not_counted_as_footnote_marker(self) -> None:
+        for text in ("[법령](https://www.law.go.kr/법령/X법/제95조의2)",
+                     "[문서](docs/part2)",
+                     "원문 (https://example.com/post/12)"):
+            with self.subTest(text=text):
+                self.assertEqual(checks.extract_inline_markers(text), [])
+
+    def test_marker_after_link_still_counted(self) -> None:
+        text = "자료는 [통계](https://kosis.kr/a2)에서 받았다.1)"
+        self.assertEqual([n for n, _ in checks.extract_inline_markers(text)],
+                         ["1"])
+
+    def test_dated_sources_without_footnotes_pass(self) -> None:
+        # 각주 없는 글. 출처 두 줄의 날 「23)」이 같고 윤문이 순서를 바꾸면
+        # main 에서는 「인접 수치 앵커 '11' → '07'」 FAIL 이 났다.
+        orig = ("매출은 11% 늘었다.\n\n"
+                "출처: 통계청 (2026-11-23). 국세청 (2026-07-23).\n"
+                "[법령](https://www.law.go.kr/법령/X법/제95조의2)\n")
+        out = ("매출이 11% 늘었다.\n\n"
+               "출처: 국세청 (2026-07-23). 통계청 (2026-11-23).\n"
+               "[법령](https://www.law.go.kr/법령/X법/제95조의2)\n")
+        self.assertEqual(checks.check_footnotes(orig, out), [])
+
     def test_footnote_count_decrease_detected(self) -> None:
         orig = "성장률은 3.1%였다.1) 물가는 2.4% 올랐다.2)"
         out = "성장률은 3.1%였다.1) 물가는 2.4% 올랐다."
