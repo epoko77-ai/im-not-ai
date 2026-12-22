@@ -23,6 +23,7 @@ import os
 import re
 import re as _re
 import sys
+import unicodedata
 from collections import Counter
 from typing import Any
 
@@ -84,6 +85,61 @@ def _split_sentences(text: str) -> list[str]:
     return out
 
 
+# 하드랩(편집기·터미널이 폭에 맞춰 넣은 줄바꿈) 병합. 마크다운에서 문단 안 줄바꿈 하나는
+# 공백이지만, 구두점 없는 제목·시행·SNS 줄은 실제로 나뉜 줄이라 아래 조건을 모두 채울 때만 잇는다.
+_WRAP_MIN_COLS = 60  # 문단에서 가장 긴 줄의 표시 폭 하한 (한글 30자)
+_BLOCK_START_RE = re.compile(r"^\s*(?:#{1,6}\s|>|[-*+•·→]\s|\d{1,3}[.)]\s|\||[-*_=]{3,}\s*$)")
+_NO_CONTINUATION_RE = re.compile(r"^\s*(?:#{1,6}\s|\||[-*_=]{3,}\s*$)")
+# 구두점으로 끝났거나, 구두점 없이도 종결형으로 끝난 줄에는 다음 줄을 잇지 않는다.
+_LINE_DONE_RE = re.compile(r"(?:[.!?。…:;][\"'”’)\]*_]*|[다요죠까])$")
+
+
+def _cols(s: str) -> int:
+    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in s)
+
+
+def _join_soft_wraps(text: str) -> str:
+    """하드랩으로 끊긴 줄만 공백으로 잇는다. 코드 블록·표·제목·새 목록 항목은 그대로 둔다."""
+    out: list[str] = []
+    para: list[str] = []
+
+    def flush() -> None:
+        width = max((_cols(ln) for ln in para), default=0)
+        for i, ln in enumerate(para):
+            prev = para[i - 1] if i else ""
+            if (
+                i
+                and width >= _WRAP_MIN_COLS
+                and not _BLOCK_START_RE.match(ln)
+                and not _NO_CONTINUATION_RE.match(prev)
+                and not _LINE_DONE_RE.search(prev)
+                # 다음 줄 첫 어절이 들어갈 자리가 남아 있었다면 폭 때문에 끊긴 줄이 아니다.
+                and _cols(prev) + 1 + _cols(ln.split()[0]) > width
+            ):
+                out[-1] += " " + ln.strip()
+            else:
+                out.append(ln)
+        para.clear()
+
+    fenced = False
+    for raw in text.split("\n"):
+        ln = raw.rstrip()
+        fence = ln.lstrip().startswith(("```", "~~~"))
+        if fence or fenced or not ln:
+            flush()
+            out.append(raw)
+            fenced = fenced != fence
+        else:
+            para.append(ln)
+    flush()
+    return "\n".join(out)
+
+
+def _metric_sentences(text: str) -> list[str]:
+    """지표용 문장 목록. 원문 위치를 되찾아야 하는 정렬·복원 코드는 _split_sentences를 쓴다."""
+    return _split_sentences(_join_soft_wraps(text))
+
+
 def _eojeols(text: str) -> list[str]:
     return [tok for tok in _EOJEOL_SPLIT_RE.split(text.strip()) if tok]
 
@@ -111,7 +167,7 @@ def _strip_digit_commas(text: str) -> str:
 def comma_inclusion_rate(text: str) -> float:
     """Ratio of sentences containing 1+ commas (0~1)."""
     text = _strip_digit_commas(text)
-    sents = _split_sentences(text)
+    sents = _metric_sentences(text)
     if not sents:
         return 0.0
     with_comma = sum(1 for s in sents if "," in s)
@@ -121,7 +177,7 @@ def comma_inclusion_rate(text: str) -> float:
 def comma_usage_rate(text: str) -> float:
     """Average comma count per sentence."""
     text = _strip_digit_commas(text)
-    sents = _split_sentences(text)
+    sents = _metric_sentences(text)
     if not sents:
         return 0.0
     return sum(s.count(",") for s in sents) / len(sents)
@@ -163,7 +219,7 @@ MIN_COMMAS_FOR_SEGMENT_METRIC = 3
 def comma_segment_length(text: str) -> float:
     """Average eojeol-count of comma-delimited segments across sentences."""
     text = _strip_digit_commas(text)
-    sents = _split_sentences(text)
+    sents = _metric_sentences(text)
     seg_lens: list[int] = []
     for s in sents:
         if "," not in s:

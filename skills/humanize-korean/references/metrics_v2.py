@@ -64,6 +64,7 @@ lexical_diversity = _v1.lexical_diversity
 
 # Reuse v1.6 internal helpers (private, regression-safe — we never mutate).
 _split_sentences = _v1._split_sentences
+_metric_sentences = _v1._metric_sentences
 _eojeols = _v1._eojeols
 _strip_punct = _v1._strip_punct
 
@@ -338,7 +339,7 @@ def ending_diversity(text: str) -> float:
     used as the ending key. Higher = more diverse (more human-like).
     Returns 0.0 when no sentence ends with valid punctuation.
     """
-    sents = _split_sentences(text)
+    sents = _metric_sentences(text)
     keys: list[str] = []
     for s in sents:
         m = _ENDING_FINAL_RE.search(s)
@@ -367,7 +368,7 @@ def normalisation_score(text: str) -> float:
     normalised, AI-like prose; very low values (<0.3) often signal informal
     speech (해체) or heterogeneous registers. Range [0, 1].
     """
-    sents = _split_sentences(text)
+    sents = _metric_sentences(text)
     if not sents:
         return 0.0
     hits = 0
@@ -391,7 +392,7 @@ def da_streak_rate(text: str) -> int:
     (not the total streak length). Documents with one long uniform run
     of '-다' will return 1; truly diverse docs return 0.
     """
-    sents = _split_sentences(text)
+    sents = _metric_sentences(text)
     streaks = 0
     cur = 0
     for s in sents:
@@ -423,7 +424,7 @@ def inanimate_subject_rate(text: str) -> float:
     나타낸다·증명한다·말해준다·의미한다·가져온다). Returns
     matching_sents / total_sents in [0, 1].
     """
-    sents = _split_sentences(text)
+    sents = _metric_sentences(text)
     if not sents:
         return 0.0
     inanimate_subjects = (
@@ -564,7 +565,7 @@ def relative_clause_nesting(text: str) -> int:
     short space-separated noun. Returns the *number of sentences*
     (not total nestings) with depth >= 3.
     """
-    sents = _split_sentences(text)
+    sents = _metric_sentences(text)
     if not sents:
         return 0
     # 관형형 어미 종결 음절 매칭 — 어절 끝이 (ㄴ|는|ㄹ|던|한|된|할|될|온) 인 토큰 수.
@@ -608,7 +609,7 @@ def progressive_aspect_rate(text: str) -> float:
     high rates flag automatic 1대1 매핑. Range typically [0, 1+] — values
     >0.5 signal heavy literal mapping.
     """
-    sents = _split_sentences(text)
+    sents = _metric_sentences(text)
     if not sents:
         return 0.0
     hits = sum(len(_PROGRESSIVE_RE.findall(s)) for s in sents)
@@ -629,7 +630,7 @@ def interference_index(text: str) -> dict[str, Any]:
     rescaling). This is descriptive, not a z-score — calibration to
     baseline happens in compute_all_v2.
     """
-    n_sents = max(len(_split_sentences(text)), 1)
+    n_sents = max(len(_metric_sentences(text)), 1)
     chars = max(len(text), 1)
     components = {
         "T1_inanimate_subject_rate": inanimate_subject_rate(text),
